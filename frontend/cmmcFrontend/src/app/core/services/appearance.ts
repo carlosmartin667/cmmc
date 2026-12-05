@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, effect, inject, Injectable, signal } from '@angular/core';
+import { afterNextRender, computed, effect, inject, Injectable, signal } from '@angular/core';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -10,7 +10,7 @@ export class Appearance {
   private readonly ready = signal(false);
   readonly theme = signal<Theme>('system');
   readonly collapsed = signal(false);
-  readonly dark = signal(false);
+  readonly dark = computed(() => this.theme() === 'dark' || (this.theme() === 'system' && this.media()));
 
   constructor() {
     afterNextRender(() => {
@@ -33,9 +33,10 @@ export class Appearance {
       if (!this.ready()) return;
 
       const theme = this.theme();
-      const dark = theme === 'dark' || (theme === 'system' && this.media());
-      this.dark.set(dark);
-      this.browser?.document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+      const root = this.browser?.document.documentElement;
+      if (root) {
+        root.dataset['bsTheme'] = this.dark() ? 'dark' : 'light';
+      }
       this.write('cmmc.theme', theme);
       this.write('cmmc.sidebar', this.collapsed() ? 'collapsed' : 'expanded');
     });

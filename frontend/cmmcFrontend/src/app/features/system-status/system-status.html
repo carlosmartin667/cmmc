@@ -14,13 +14,13 @@
   </div>
 </div>
 
-<div role="status" aria-live="polite" class="visually-hidden">
+<output aria-live="polite" class="visually-hidden">
   @if (monitor.loading()) {
     Comprobando servicios.
   } @else if (monitor.latest(); as result) {
     Comprobación terminada. Sistema {{ result.overall === 'available' ? 'disponible' : 'no disponible' }}.
   }
-</div>
+</output>
 
 @if (!monitor.loading()) {
   @if (monitor.latest(); as result) {
