@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="CMMC.API/CMMC.API.csproj" />
+  <Project Path="CMMC.Application/CMMC.Application.csproj" />
+  <Project Path="CMMC.Domain/CMMC.Domain.csproj" />
+  <Project Path="CMMC.Infrastructure/CMMC.Infrastructure.csproj" />
 </Solution>

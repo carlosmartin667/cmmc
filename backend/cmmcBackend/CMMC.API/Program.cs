@@ -1,10 +1,21 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using CMMC.API;
+using CMMC.API.Health;
+using CMMC.Application;
+using CMMC.Domain;
+using CMMC.Infrastructure.SqlServer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
-builder.Services.AddHealthChecks();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<Availability>(JsonNamingPolicy.CamelCase)));
+builder.Services.AddScoped<SystemStatusService>();
+builder.Services.AddCmmcSqlServer(builder.Configuration);
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseReadinessCheck>("sql-server", tags: ["ready"]);
 
 var app = builder.Build();
 app.UseExceptionHandler();
@@ -19,7 +30,26 @@ if (app.Environment.IsDevelopment())
     });
     app.MapGet("/", () => Results.Redirect("/swagger/index.html")).ExcludeFromDescription();
     app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-    app.MapControllers();
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = registration => registration.Tags.Contains("ready")
+    });
+    app.MapGet("/api/system/status", async (
+        SystemStatusService status,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var availability = await status.CheckAsync(cancellationToken);
+        return TypedResults.Ok(new SystemStatusResponse(
+            availability.Api,
+            availability.Database,
+            availability.Overall,
+            DateTimeOffset.UtcNow));
+    })
+        .WithName("GetSystemStatus")
+        .WithTags("Sistema")
+        .WithSummary("Consulta la disponibilidad de la API y de SQL Server");
 }
 
-app.Run();
+await app.RunAsync();

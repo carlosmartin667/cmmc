@@ -5,7 +5,13 @@ Accept: application/json
 
 ###
 
-GET {{cmmcBackend_HostAddress}}/weatherforecast/
+GET {{cmmcBackend_HostAddress}}/api/system/status
 Accept: application/json
 
 ###
+
+GET {{cmmcBackend_HostAddress}}/health/live
+
+###
+
+GET {{cmmcBackend_HostAddress}}/health/ready
