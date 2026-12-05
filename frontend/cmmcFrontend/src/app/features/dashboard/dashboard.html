@@ -1,0 +1,56 @@
+<div class="page-heading">
+  <div><h1>Panel de control</h1><p>Centro de operaciones del entorno de desarrollo.</p></div>
+  <a class="btn btn-primary" routerLink="/estado"><app-icon name="activity" /> Ver estado del sistema</a>
+</div>
+
+<section class="monitor-hero" aria-labelledby="monitor-title">
+  <div class="monitor-copy">
+    <h2 id="monitor-title">Monitor de servicios</h2>
+    <p>Comprueba la comunicación entre la aplicación, la API y SQL Server en el entorno local.</p>
+    <a routerLink="/estado">Abrir comprobaciones <app-icon name="arrow-right" /></a>
+  </div>
+  <ol class="service-flow" aria-label="Servicios supervisados">
+    <li><span><app-icon name="device-desktop" /></span>Angular</li>
+    <li><span><app-icon name="server" /></span>API .NET</li>
+    <li><span><app-icon name="database" /></span>SQL Server</li>
+  </ol>
+</section>
+
+<section class="metric-grid" aria-label="Resumen de disponibilidad">
+  @for (service of services; track service.label) {
+    <article class="card metric-card">
+      <div class="card-body">
+        <span class="icon-tile"><app-icon [name]="service.icon" /></span>
+        <div class="metric-copy"><h2>{{ service.label }}</h2><p>{{ service.detail }}</p></div>
+        <span class="badge status-badge status-neutral">Sin comprobar</span>
+      </div>
+    </article>
+  }
+</section>
+
+<div class="dashboard-extras">
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Comprobaciones recientes</h2></div>
+    <div class="empty-panel">
+      <span class="icon-tile"><app-icon name="clock" /></span>
+      <strong>Todavía no hay comprobaciones</strong>
+      <p>Consulta Estado del sistema para verificar los servicios.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2 class="card-title">Enlaces útiles</h2></div>
+    <div class="list-group list-group-flush">
+      <a class="list-group-item quick-link" routerLink="/estado">
+        <span class="icon-tile"><app-icon name="activity" /></span>
+        <span><strong>Estado del sistema</strong><small>Disponibilidad y tiempo de respuesta</small></span>
+        <app-icon name="chevron-right" />
+      </a>
+      <a class="list-group-item quick-link" href="http://localhost:5268/swagger" target="_blank" rel="noopener">
+        <span class="icon-tile"><app-icon name="book" /></span>
+        <span><strong>Swagger</strong><small>Documentación de la API local</small></span>
+        <app-icon name="arrow-up-right" />
+      </a>
+    </div>
+  </section>
+</div>

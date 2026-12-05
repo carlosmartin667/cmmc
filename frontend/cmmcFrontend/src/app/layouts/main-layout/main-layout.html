@@ -1,0 +1,89 @@
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="workspace" [class.sidebar-collapsed]="appearance.collapsed()">
+  <aside id="workspace-navigation" class="workspace-sidebar" [class.mobile-open]="mobileOpen()">
+    <a routerLink="/" class="brand" aria-label="CMMC, inicio" (click)="navigateFromMenu()">
+      <span class="brand-mark"><app-icon name="stack-2" /></span>
+      <span class="brand-text"><strong>CMMC</strong><small>Centro de operaciones</small></span>
+    </a>
+
+    <div class="workspace-navigation">
+      <p class="nav-label">Espacio de trabajo</p>
+      <nav aria-label="Navegación principal">
+        <a #firstLink routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page" aria-label="Panel de control" title="Panel de control" (click)="navigateFromMenu()">
+          <app-icon name="home" /><span>Panel de control</span>
+        </a>
+        <a routerLink="/estado" routerLinkActive="current" ariaCurrentWhenActive="page"
+          aria-label="Estado del sistema" title="Estado del sistema" (click)="navigateFromMenu()">
+          <app-icon name="activity" /><span>Estado del sistema</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-option" type="button" aria-label="Preferencias visuales" title="Preferencias"
+        (click)="preferences().open()"><app-icon name="settings" /><span>Preferencias</span></button>
+      <div class="environment-label"><span class="environment-dot"></span><span>Entorno local</span></div>
+    </div>
+  </aside>
+
+  <div class="workspace-content">
+    <header class="workspace-header">
+      <div class="header-start">
+        <button class="btn btn-icon btn-ghost-secondary desktop-menu" type="button"
+          [attr.aria-label]="appearance.collapsed() ? 'Expandir menú lateral' : 'Contraer menú lateral'"
+          [attr.aria-expanded]="!appearance.collapsed()" aria-controls="workspace-navigation"
+          (click)="appearance.collapsed.update(toggle)">
+          <app-icon [name]="appearance.collapsed() ? 'layout-sidebar-left-expand' : 'layout-sidebar-left-collapse'" />
+        </button>
+        <button #mobileButton class="btn btn-icon btn-ghost-secondary mobile-menu" aria-label="Menú principal" type="button"
+          aria-controls="workspace-navigation" [attr.aria-expanded]="mobileOpen()" (click)="toggleMobile()">
+          <app-icon name="menu-2" />
+        </button>
+        <span class="workspace-name">CMMC <span> / </span> Desarrollo</span>
+      </div>
+
+      <div class="header-actions">
+        <details class="header-dropdown">
+          <summary class="btn btn-icon btn-ghost-secondary" aria-label="Tema visual" title="Tema visual">
+            <app-icon [name]="appearance.dark() ? 'moon' : 'sun'" />
+          </summary>
+          <div class="dropdown-panel">
+            <strong>Apariencia</strong>
+            <p class="text-secondary">Preferencia: {{ themeLabels[appearance.theme()] }}</p>
+            <button class="btn btn-outline-secondary btn-sm" type="button" (click)="preferences().open()">
+              Cambiar tema
+            </button>
+          </div>
+        </details>
+        <details class="header-dropdown">
+          <summary class="btn btn-icon btn-ghost-secondary" aria-label="Notificaciones" title="Notificaciones">
+            <app-icon name="bell" />
+          </summary>
+          <div class="dropdown-panel">
+            <strong>Notificaciones</strong>
+            <div class="dropdown-empty">
+              <span class="icon-tile"><app-icon name="bell" /></span>
+              <div>Sin notificaciones<p class="text-secondary mb-0">Los avisos de conexión se muestran en Estado del sistema.</p></div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main #mainContent id="contenido" tabindex="-1" class="workspace-main">
+      <nav aria-label="Ruta de navegación">
+        <ol class="workspace-breadcrumb">
+          <li><a routerLink="/">Inicio</a></li>
+          <li><app-icon name="chevron-right" /><span aria-current="page">{{ pageLabel() }}</span></li>
+        </ol>
+      </nav>
+      <router-outlet />
+    </main>
+
+    <footer class="workspace-footer">
+      <span>CMMC</span><span>Entorno de desarrollo</span>
+    </footer>
+  </div>
+</div>
+<app-preferences-dialog />
