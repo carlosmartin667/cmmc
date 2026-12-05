@@ -1,0 +1,59 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sonar:
+        description: Analizar con el servidor SonarQube autorizado
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    defaults:
+      run:
+        working-directory: backend/cmmcBackend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore CMMC.slnx
+      - run: dotnet build CMMC.slnx --configuration Release --no-restore -warnaserror -p:RunAnalyzers=true
+      - run: dotnet test CMMC.slnx --configuration Release --no-build --no-restore
+      - run: dotnet format CMMC.slnx --verify-no-changes --no-restore
+      - name: Auditoría de NuGet
+        run: |
+          dotnet package list --project CMMC.slnx --vulnerable --include-transitive --format json > "$RUNNER_TEMP/nuget-audit.json"
+          jq -e 'all(.projects[]?.frameworks[]?; all((.topLevelPackages[]?, .transitivePackages[]?); ((.vulnerabilities // []) | length) == 0))' "$RUNNER_TEMP/nuget-audit.json"
+      - name: SonarQube
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sonar && vars.SONAR_ANALYSIS_ENABLED == 'true'
+        env:
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_TOKEN: ${{ secrets.SONAR_BACKEND_TOKEN }}
+        run: |
+          test -n "$SONAR_TOKEN"
+          case "$SONAR_HOST_URL" in
+            https://localhost*|https://127.*|https://\[::1\]*) exit 1 ;;
+            https://*) ;;
+            *) exit 1 ;;
+          esac
+          dotnet tool install --tool-path "$RUNNER_TEMP/sonar-cli" dotnet-sonarscanner --version 11.3.0
+          scanner="$RUNNER_TEMP/sonar-cli/dotnet-sonarscanner"
+          "$scanner" begin /k:cmmc-backend '/n:CMMC Backend' "/d:sonar.host.url=$SONAR_HOST_URL" "/d:sonar.token=$SONAR_TOKEN" /d:sonar.scanner.scanAll=false /d:sonar.qualitygate.wait=true /d:sonar.qualitygate.timeout=180
+          dotnet build CMMC.slnx --configuration Release --no-restore --no-incremental
+          "$scanner" end "/d:sonar.token=$SONAR_TOKEN"
