@@ -1,5 +1,5 @@
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Appearance, Theme } from '../core/services/appearance';
 import { Icon, IconName } from './icon';
 
@@ -17,12 +17,12 @@ import { Icon, IconName } from './icon';
           <app-icon name="x" />
         </button>
       </div>
-      <form (ngSubmit)="save(); dialog.close()">
+      <form [formGroup]="form" (ngSubmit)="save(); dialog.close()">
         <fieldset class="theme-options">
           <legend class="visually-hidden">Tema visual</legend>
           @for (option of options; track option.value) {
             <label class="theme-option">
-              <input class="form-check-input" type="radio" name="theme" [formControl]="choice" [value]="option.value" />
+              <input class="form-check-input" type="radio" formControlName="theme" [value]="option.value" />
               <app-icon [name]="option.icon" /><span>{{ option.label }}</span>
             </label>
           }
@@ -38,7 +38,9 @@ import { Icon, IconName } from './icon';
 export class PreferencesDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly appearance = inject(Appearance);
-  protected readonly choice = new FormControl<Theme>('system', { nonNullable: true });
+  protected readonly form = new FormGroup({
+    theme: new FormControl<Theme>('system', { nonNullable: true }),
+  });
   protected readonly options: ReadonlyArray<{ value: Theme; label: string; icon: IconName }> = [
     { value: 'system', label: 'Sistema', icon: 'device-desktop' },
     { value: 'light', label: 'Claro', icon: 'sun' },
@@ -46,11 +48,11 @@ export class PreferencesDialog {
   ];
 
   open(): void {
-    this.choice.setValue(this.appearance.theme());
+    this.form.controls.theme.setValue(this.appearance.theme());
     this.dialog().nativeElement.showModal();
   }
 
   protected save(): void {
-    this.appearance.theme.set(this.choice.getRawValue());
+    this.appearance.theme.set(this.form.controls.theme.getRawValue());
   }
 }

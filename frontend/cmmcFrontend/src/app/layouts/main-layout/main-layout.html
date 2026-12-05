@@ -64,7 +64,11 @@
             <strong>Notificaciones</strong>
             <div class="dropdown-empty">
               <span class="icon-tile"><app-icon name="bell" /></span>
-              <div>Sin notificaciones<p class="text-secondary mb-0">Los avisos de conexión se muestran en Estado del sistema.</p></div>
+              @if (monitor.latest()?.overall === 'unavailable') {
+                <div>Un servicio requiere atención<p class="text-secondary mb-0"><a routerLink="/estado">Ver comprobación</a></p></div>
+              } @else {
+                <div>Sin notificaciones<p class="text-secondary mb-0">Aquí aparecen los avisos de conexión.</p></div>
+              }
             </div>
           </div>
         </details>

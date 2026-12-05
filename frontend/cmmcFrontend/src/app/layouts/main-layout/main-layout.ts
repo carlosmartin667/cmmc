@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Appearance } from '../../core/services/appearance';
+import { SystemMonitor } from '../../core/services/system-monitor';
 import { Icon } from '../../shared/icon';
 import { PreferencesDialog } from '../../shared/preferences-dialog';
 
@@ -14,6 +15,7 @@ import { PreferencesDialog } from '../../shared/preferences-dialog';
 })
 export class MainLayout {
   protected readonly appearance = inject(Appearance);
+  protected readonly monitor = inject(SystemMonitor);
   protected readonly preferences = viewChild.required(PreferencesDialog);
   private readonly mobileButton = viewChild.required<ElementRef<HTMLButtonElement>>('mobileButton');
   private readonly firstLink = viewChild.required<ElementRef<HTMLAnchorElement>>('firstLink');

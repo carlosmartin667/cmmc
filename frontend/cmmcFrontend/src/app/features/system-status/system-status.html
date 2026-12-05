@@ -1,0 +1,55 @@
+<div class="page-heading">
+  <div><h1>Estado del sistema</h1><p>Comprobación en tiempo real de la API y SQL Server.</p></div>
+  <div class="page-actions">
+    @if (monitor.loading()) {
+      <button class="btn btn-outline-secondary" type="button" (click)="monitor.cancel()">Cancelar</button>
+    }
+    <button class="btn btn-primary" type="button" [disabled]="monitor.loading()" (click)="monitor.refresh()">
+      @if (monitor.loading()) {
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Comprobando
+      } @else {
+        <app-icon name="refresh" /> Actualizar estado
+      }
+    </button>
+  </div>
+</div>
+
+<div role="status" aria-live="polite" class="visually-hidden">
+  @if (monitor.loading()) {
+    Comprobando servicios.
+  } @else if (monitor.latest(); as result) {
+    Comprobación terminada. Sistema {{ result.overall === 'available' ? 'disponible' : 'no disponible' }}.
+  }
+</div>
+
+@if (!monitor.loading()) {
+  @if (monitor.latest(); as result) {
+    @if (result.error) {
+      <div class="alert alert-danger status-alert" role="alert">
+        <app-icon name="wifi-off" /><div><strong>API no disponible</strong><p>{{ result.error }}</p></div>
+      </div>
+    } @else if (result.database === 'unavailable') {
+      <div class="alert alert-warning status-alert" role="alert">
+        <app-icon name="database" /><div><strong>SQL Server no disponible</strong><p>La API respondió, pero no pudo conectarse a cmmcDB.</p></div>
+      </div>
+    }
+  }
+}
+
+<app-service-summary [result]="monitor.latest()" [busy]="monitor.loading()" />
+
+<section class="card status-details" aria-labelledby="last-check">
+  <div class="card-header"><h2 id="last-check" class="card-title">Última comprobación</h2></div>
+  @if (monitor.latest(); as result) {
+    <dl class="status-timing">
+      <div><dt>Tiempo de respuesta</dt><dd>{{ result.durationMs }} ms</dd></div>
+      <div><dt>Fecha y hora</dt><dd><time [attr.datetime]="result.checkedAtUtc">{{ result.checkedAtUtc | date:'medium' }}</time></dd></div>
+    </dl>
+  } @else {
+    <div class="empty-panel">
+      <span class="icon-tile"><app-icon name="clock" /></span>
+      <strong>{{ monitor.loading() ? 'Comprobación en curso' : 'Sin comprobaciones' }}</strong>
+      <p>El tiempo de respuesta y la fecha aparecerán al finalizar.</p>
+    </div>
+  }
+</section>

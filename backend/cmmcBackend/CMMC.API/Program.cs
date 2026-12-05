@@ -6,10 +6,16 @@ using CMMC.Application;
 using CMMC.Domain;
 using CMMC.Infrastructure.SqlServer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddCors();
+builder.Services.AddOptions<FrontendOptions>()
+    .BindConfiguration("Frontend")
+    .Validate(options => options.HasValidOrigins(), "Frontend:AllowedOrigins must contain exact HTTP or HTTPS origins.")
+    .ValidateOnStart();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter<Availability>(JsonNamingPolicy.CamelCase)));
 builder.Services.AddScoped<SystemStatusService>();
@@ -23,6 +29,9 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
+    var frontend = app.Services.GetRequiredService<IOptions<FrontendOptions>>().Value;
+    app.UseCors(policy => policy.WithOrigins(frontend.AllowedOrigins).WithMethods(HttpMethods.Get));
+
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
