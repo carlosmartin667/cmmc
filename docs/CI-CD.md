@@ -1,0 +1,14 @@
+# Integración continua
+
+GitHub Actions ejecuta `Frontend CI` y `Backend CI` con un push a `main`, en pull requests hacia `main` y mediante ejecución manual. Las acciones se fijan a commits verificados. Los jobs alojados tienen acceso de lectura al código, trabajan con credenciales de checkout no persistentes y tienen tiempo límite.
+
+| Workflow | Validaciones |
+|---|---|
+| `frontend-ci.yml` | Node.js, caché npm, `npm ci`, TypeScript, ESLint, pruebas con LCOV, build de producción y `npm audit` |
+| `backend-ci.yml` | SDK de `global.json`, restauración NuGet, build Release con analizadores, comando de pruebas de la solución, formato y auditoría transitiva |
+
+La integración de SonarQube se ejecuta desde el equipo de desarrollo mientras el servicio esté en `localhost:9000`. Un runner alojado de GitHub tiene su propio localhost. La validación de CI está disponible de forma independiente. [Procedimiento local](SONARQUBE.md)
+
+Para una futura conexión autorizada mediante HTTPS, configura `SONAR_ANALYSIS_ENABLED=true`, `SONAR_HOST_URL` y un secreto de análisis independiente para cada workflow, `SONAR_FRONTEND_TOKEN` y `SONAR_BACKEND_TOKEN`. La ejecución manual desde `main` debe habilitar la entrada `sonar`. Los eventos de pull request quedan en el camino de validación sin secretos.
+
+Un runner propio puede acceder al servidor local desde una máquina autorizada. Este repositorio público requeriría aislar ese runner y excluir código de pull requests sin confianza del runner propio. Los workflows actuales usan runners alojados y cubren solo integración continua.

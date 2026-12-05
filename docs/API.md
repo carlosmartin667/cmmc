@@ -1,21 +1,16 @@
 # API, OpenAPI y Swagger
 
-## Endpoint disponible
-
-| Método y ruta | Entrada | Respuesta |
-|---|---|---|
-| `GET /WeatherForecast` | Sin parámetros ni cuerpo | `200 OK` con cinco registros de muestra en JSON |
-
-Cada registro contiene `date` en formato `YYYY-MM-DD`, `temperatureC` y `temperatureF` como enteros y `summary` como texto o `null`. La fecha parte del día siguiente a la fecha local del servidor. La temperatura y el resumen se generan en cada llamada. `POST /WeatherForecast` devuelve `405 Method Not Allowed`.
-
-## Documentación en desarrollo
-
-| Ruta | Resultado |
+| Método y ruta | Respuesta en desarrollo |
 |---|---|
-| `/` | `302 Found` hacia `/swagger/index.html` |
-| `/swagger` | Entrada a Swagger UI |
-| `/openapi/v1.json` | Documento generado en OpenAPI 3.2 |
+| `GET /api/system/status` | `200` con el estado de la API, la base y el sistema, incluso cuando SQL Server está indisponible |
+| `GET /health/live` | `200` si el host responde |
+| `GET /health/ready` | `200` si EF Core alcanza `cmmcDB`, o `503` si no puede verificar la conexión |
+| `GET /` | `302` hacia `/swagger/index.html` |
+| `GET /swagger` | Swagger UI |
+| `GET /openapi/v1.json` | Documento OpenAPI 3.2 |
 
-Swagger UI carga el mismo documento que genera `Microsoft.AspNetCore.OpenApi`. La interfaz muestra la operación, el esquema y sus respuestas a partir de ese contrato. Para ejecutar el ejemplo, abre `GET /WeatherForecast`, selecciona **Try it out** y luego **Execute**. ASP.NET Core sirve los recursos de Swagger desde el mismo host. [Guía de Microsoft Learn](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/using-openapi-documents?view=aspnetcore-11.0)
+La comprobación del sistema carece de parámetros y cuerpo. Devuelve `api`, `database` y `overall` con valores `available` o `unavailable`. `checkedAtUtc` contiene la marca ISO 8601 generada por el servidor. El cliente mide de forma independiente el tiempo de respuesta y muestra la base como sin comprobar si la API no responde. El endpoint envía `Cache-Control: no-store`.
 
-En `Production`, la raíz y las rutas de Swagger y OpenAPI devuelven `404`. El controlador de ejemplo sigue disponible. [Perfiles y direcciones](BACKEND.md#perfiles-locales)
+Swagger UI consume el documento de ASP.NET Core. En Swagger selecciona la operación, **Try it out** y **Execute**. Las solicitudes en `CMMC.API.http` sirven de referencia. La respuesta de estado reemplazó el ejemplo `WeatherForecast`.
+
+En `Production` estas rutas devuelven `404`. [Perfiles de inicio](BACKEND.md)

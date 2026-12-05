@@ -1,5 +1,22 @@
 # Herramientas y auditoría del entorno
 
+## Uso en la segunda etapa
+
+| Herramienta autorizada | Uso comprobado |
+|---|---|
+| OpenAI Developers | Consulta de capacidades de Codex y MCP a través de la documentación oficial y la búsqueda WebMCP del sitio |
+| Browser | Panel, estado con API activa y detenida, navegación por teclado, tema, dimensiones responsive y solicitud real desde Swagger |
+| Computer Use | Navegación a la pantalla de estado en la ventana nativa de Chrome y comprobación de sus indicadores |
+| SonarQube MCP | Consulta autenticada del servidor, los proyectos, el Quality Gate y los resultados |
+| SonarScanner CLI 8.5.0.16571 y para .NET 11.3.0 | Programas de análisis para Angular y C# |
+| GitHub y Git | Validación del remoto, commits por etapa y consulta de workflows |
+| Skills y herramientas nativas | ASP.NET Core, Computer Use, documentación de OpenAI, terminal, edición, compilación y validación |
+| SQL Server, `sqlcmd`, SSMS y `dotnet-ef` | Inventario del motor, comprobación de permisos de arranque y verificación del contexto SQL Server |
+
+Las solicitudes de documentación de OpenAI se limitaron a términos públicos. SonarScanner envió el código de análisis al servicio local autorizado. CodeRabbit y Expo quedaron fuera del flujo. El escáner CLI se ejecutó fuera del repositorio después de identificar avisos en las dependencias del wrapper npm. [SonarQube](SONARQUBE.md) · [Dependencias](DEPENDENCIES.md)
+
+## Inventario de la configuración inicial
+
 Inventario observado el 5 de diciembre de 2026 en Codex de escritorio para Windows. La lista de herramientas de la sesión, el archivo global de Codex y la caché local de plugins son fuentes distintas. Una copia en caché confirma que hay archivos locales. El estado de conexión se comprobó para GitHub, dentro del alcance de CMMC.
 
 ## Herramientas nativas, servicios y herramientas del proyecto

@@ -19,6 +19,11 @@ Las versiones de Angular corresponden a `package-lock.json` (formato 3) tras `np
 | Vitest | 5.1.2 | Pruebas unitarias |
 | jsdom | 31.0.1 | DOM para las pruebas |
 | Prettier | 3.10.2 | Formato de código |
+| `@tabler/core` | 1.8.1 | Parciales Sass de Tabler y Bootstrap |
+| `@tabler/icons` | 3.55.0 | SVG del sistema visual |
+| ESLint y `@eslint/js` | 10.16.0 y 10.0.1 | Linting base |
+| Angular ESLint y TypeScript ESLint | 22.8.0 y 8.74.0 | Reglas TypeScript, plantillas y accesibilidad |
+| `@vitest/coverage-v8` | 5.1.2 | Informe de cobertura de las pruebas existentes |
 
 Node.js 26.13.1, TypeScript 6.0.3 y RxJS 7.8.2 cumplen los intervalos publicados para Angular 22. npm 12.2.3 coincide con `packageManager`. [Compatibilidad oficial](https://angular.dev/reference/versions)
 
@@ -29,7 +34,11 @@ Node.js 26.13.1, TypeScript 6.0.3 y RxJS 7.8.2 cumplen los intervalos publicados
 | `Microsoft.AspNetCore.OpenApi` | 11.0.0 | Directo, generación y publicación de OpenAPI |
 | `Microsoft.OpenApi` | 3.11.0 | Transitivo, modelo y serialización del documento |
 | `Swashbuckle.AspNetCore.SwaggerUI` | 11.0.1 | Directo, middleware de Swagger UI para .NET 11 |
+| `Microsoft.EntityFrameworkCore.SqlServer` | 11.0.0 | Directo en Infrastructure, proveedor oficial de persistencia |
+| `Microsoft.EntityFrameworkCore.Design` | 11.0.0 | Directo y privado en API, soporte de diseño de EF |
+| `Microsoft.Data.SqlClient` | 7.1.1 | Transitivo, cliente de SQL Server |
+| `dotnet-ef` | 11.0.0 | Herramienta local declarada en el manifiesto, para inspección y migraciones |
 
-Swagger UI es la única dependencia nueva del proyecto. Su paquete específico aporta la interfaz y los recursos embebidos. ASP.NET Core mantiene la generación del documento. [Paquete NuGet](https://www.nuget.org/packages/Swashbuckle.AspNetCore.SwaggerUI/11.0.1)
+ASP.NET Core genera OpenAPI y el paquete Swagger UI aporta la interfaz. EF Core permite conectar con el motor y preparar migraciones para entidades futuras. SonarScanner CLI y SonarScanner para .NET se ejecutan como herramientas de análisis separadas del runtime de CMMC. [Análisis local](SONARQUBE.md)
 
 [Inventario y licencia de la copia de Tabler](TEMPLATE.md)

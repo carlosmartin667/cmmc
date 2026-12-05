@@ -1,20 +1,16 @@
 # CMMC
 
-CMMC es un proyecto inicial con un frontend Angular 22 y una API ASP.NET Core con .NET 11. La API ofrece un endpoint de ejemplo y documentación interactiva en desarrollo. El código fuente de Tabler se conserva como referencia visual en `frontend/template/tabler/`.
+CMMC reúne un panel Angular 22 con el sistema visual de Tabler y una API ASP.NET Core .NET 11. La pantalla de estado consulta la disponibilidad de la API y de la base SQL Server `cmmcDB`. El proyecto funciona en desarrollo local y mantiene fuera de esta etapa la autenticación de usuarios y el despliegue público.
 
 ## Inicio rápido
 
-Instala Git, el SDK de .NET 11 y una versión de Node.js compatible con Angular 22. El entorno probado usó .NET SDK 11.0.100, Node.js 26.13.1 y npm 12.2.3. Los comandos siguientes se ejecutan en terminales separadas desde la raíz del repositorio. [Preparación y solución de problemas](docs/SETUP.md)
-
-**API**
+Usa .NET SDK **11.0.100**, Node.js **26.13.1** y npm **12.2.3**. Ejecuta los bloques en terminales separadas desde la raíz. Para comprobar el estado positivo de SQL Server, prepara primero la base y configura la conexión. [Configuración del entorno](docs/SETUP.md) · [Base de datos](docs/DATABASE.md)
 
 ```powershell
 Set-Location backend/cmmcBackend
-dotnet restore cmmcBackend.slnx
-dotnet run --project cmmcBackend/cmmcBackend.csproj --launch-profile http
+dotnet restore CMMC.slnx
+dotnet run --project CMMC.API --launch-profile http
 ```
-
-**Frontend**
 
 ```powershell
 Set-Location frontend/cmmcFrontend
@@ -22,26 +18,30 @@ npm ci
 npm start
 ```
 
-| Servicio | URL local |
+| Servicio | Dirección |
 |---|---|
-| Frontend de desarrollo | [http://localhost:4200/](http://localhost:4200/) |
-| API de ejemplo | [http://localhost:5268/WeatherForecast](http://localhost:5268/WeatherForecast) |
-| Swagger UI | [http://localhost:5268/swagger](http://localhost:5268/swagger) |
-| OpenAPI | [http://localhost:5268/openapi/v1.json](http://localhost:5268/openapi/v1.json) |
-| Swagger UI con el perfil HTTPS | [https://localhost:7268/swagger](https://localhost:7268/swagger) |
+| Panel | [http://localhost:4200/](http://localhost:4200/) |
+| Estado del sistema | [http://localhost:4200/estado](http://localhost:4200/estado) |
+| Estado de la API | [http://localhost:5268/api/system/status](http://localhost:5268/api/system/status) |
+| Disponibilidad | [Live](http://localhost:5268/health/live) · [Ready](http://localhost:5268/health/ready) |
+| Swagger y OpenAPI | [Swagger HTTP](http://localhost:5268/swagger) · [Swagger HTTPS](https://localhost:7268/swagger) · [OpenAPI JSON](http://localhost:5268/openapi/v1.json) |
 
 ## Documentación
 
 | Tema | Documento |
 |---|---|
-| Preparación, compilación y ejecución | [SETUP](docs/SETUP.md) |
-| Estructura y límites de los componentes | [ARCHITECTURE](docs/ARCHITECTURE.md) |
-| Angular, prerenderizado y Express | [FRONTEND](docs/FRONTEND.md) |
-| ASP.NET Core y perfiles de inicio | [BACKEND](docs/BACKEND.md) |
-| Endpoint, Swagger y OpenAPI | [API](docs/API.md) |
-| Origen, licencia y estado de Tabler | [TEMPLATE](docs/TEMPLATE.md) |
+| Entorno y ejecución | [SETUP](docs/SETUP.md) |
+| Estructura y responsabilidades | [ARCHITECTURE](docs/ARCHITECTURE.md) |
+| Angular, Express y pruebas | [FRONTEND](docs/FRONTEND.md) |
+| Backend, configuración y perfiles | [BACKEND](docs/BACKEND.md) |
+| Contrato de la API | [API](docs/API.md) |
+| SQL Server y Entity Framework Core | [DATABASE](docs/DATABASE.md) |
+| Tabler y licencias | [TEMPLATE](docs/TEMPLATE.md) |
+| Componentes, temas y accesibilidad | [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md) |
 | Versiones y dependencias | [DEPENDENCIES](docs/DEPENDENCIES.md) |
-| Herramientas y auditoría del entorno | [TOOLS](docs/TOOLS.md) |
-| Estado y próximos pasos técnicos | [ROADMAP](docs/ROADMAP.md) |
+| Análisis y resultados | [SONARQUBE](docs/SONARQUBE.md) |
+| GitHub Actions | [CI-CD](docs/CI-CD.md) |
+| Herramientas utilizadas | [TOOLS](docs/TOOLS.md) |
+| Estado y trabajo pendiente | [ROADMAP](docs/ROADMAP.md) |
 
 [Contribuciones](CONTRIBUTING.md) · [Seguridad](SECURITY.md) · [Historial](CHANGELOG.md) · [Instrucciones para agentes](AGENTS.md)

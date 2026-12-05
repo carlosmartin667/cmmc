@@ -1,16 +1,12 @@
-# Estado y próximos pasos técnicos
+# Estado técnico y siguientes pasos
 
-| Área | Estado a 2026-12-05 |
+| Área | Estado |
 |---|---|
-| Repositorio | Captura inicial publicada en `main` |
-| API | .NET 11 compilado y probado. Endpoint de ejemplo activo |
-| Documentación de la API | Swagger UI y OpenAPI comprobados en HTTP y HTTPS en desarrollo y excluidos de producción |
-| Angular | Compilación de producción, dos pruebas unitarias y servidor de desarrollo comprobados |
-| Express | Build comprobado con `localhost` autorizado para el proceso |
-| Tabler | Código y licencias conservados. Integración pendiente |
+| Tabler y Angular | Layout integrado, preferencias de tema, rutas y pantalla de estado |
+| API | Backend modular, endpoints de estado, health checks y Swagger en desarrollo |
+| SQL Server | Proveedor y contexto listos. Creación y verificación positiva de `cmmcDB` sujetas al inicio del servicio local |
+| Comunicación | Proxy Angular, orígenes exactos y consumo del endpoint real con estados degradados |
+| Calidad | CI para frontend y backend. Los Gates de SonarQube quedan pendientes por cobertura de código nuevo |
+| Autenticación de CMMC | Excluida de esta etapa |
 
-Próximos pasos sujetos al alcance del siguiente trabajo.
-
-- Definir las piezas de Tabler que se necesiten antes de integrarlas.
-- Definir el primer contrato que vaya a consumir Angular antes de conectar las aplicaciones.
-- Cuando se defina el despliegue, configurar sus hosts, HTTPS y automatización de compilación y pruebas.
+El primer trabajo pendiente de infraestructura es verificar `cmmcDB` con el servicio Windows activo. Los cambios de dominio, autenticación y despliegue requieren un alcance propio.

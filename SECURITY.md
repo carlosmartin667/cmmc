@@ -1,18 +1,15 @@
 # Seguridad
 
-## Reportar un problema
+Reporta un problema por un canal privado al mantenedor. Incluye el commit afectado, el alcance y una descripción mínima que permita confirmar el problema. [Seguridad del repositorio](https://github.com/carlosmartin667/cmmc/security)
 
-Contacta al mantenedor mediante un canal privado. Usa el reporte privado de GitHub si está habilitado para este repositorio. Incluye el commit afectado, el alcance y los pasos mínimos para observar el problema. Restringe la difusión del informe hasta coordinar la corrección. [Área de seguridad del repositorio](https://github.com/carlosmartin667/cmmc/security)
+## Secretos y configuración
 
-## Secretos y archivos locales
-
-- Mantén credenciales, tokens, claves privadas, certificados con clave y configuraciones sensibles fuera del repositorio. Usa variables de entorno o un almacén de secretos en el entorno que corresponda.
-- Revisa los archivos preparados antes de cada publicación. `.gitignore` se aplica a archivos sin seguimiento y requiere especial atención cuando un archivo sensible ya fue versionado.
-- Si se publica un secreto por accidente, revócalo o rótalo y coordina la respuesta con el mantenedor.
-- Mantén el certificado de desarrollo fuera de Git. [Configuración HTTPS](docs/SETUP.md#api)
+- Usa User Secrets, variables de entorno o un almacén autorizado para las credenciales. Revisa el diff preparado antes de publicarlo.
+- Mantén certificados privados, tokens de SonarQube y archivos de análisis fuera de Git. Rota cualquier secreto publicado accidentalmente.
+- Prefiere autenticación integrada de Windows para SQL Server local. [Configuración SQL](docs/DATABASE.md)
 
 ## Superficie actual
 
-- ASP.NET Core publica Swagger UI y OpenAPI únicamente en `Development`.
-- `GET /WeatherForecast` es un endpoint público de ejemplo dentro del host que lo ejecuta. El proyecto todavía carece de autenticación de aplicación.
-- Angular valida el host al servir el build con Express. Autoriza los nombres concretos exigidos por el entorno. [Ejecución del build con Express](docs/FRONTEND.md#ejecución-del-build-con-express)
+La API y el frontend escuchan en loopback durante el desarrollo. Los endpoints técnicos, Swagger y OpenAPI se mapean en `Development`. Los orígenes de CORS se enumeran mediante opciones y el proxy de Angular usa el servidor local. El contrato técnico expone disponibilidad y fecha de comprobación. [API y salud](docs/API.md)
+
+La autenticación de usuarios y los despliegues públicos quedan fuera de esta fase. SonarQube conserva su acceso local. Los workflows de CI limitan los secretos de análisis a ejecuciones manuales en `main` con configuración explícita. [CI](docs/CI-CD.md)

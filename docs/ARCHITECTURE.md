@@ -1,39 +1,17 @@
 # Arquitectura
 
-CMMC contiene dos aplicaciones ejecutables de forma independiente y una copia de referencia de Tabler.
+El frontend, la API y SQL Server se ejecutan como procesos independientes. El frontend consulta la API local y muestra el resultado de las comprobaciones. La API accede a SQL Server por medio de EF Core.
 
-```text
-backend/
-  cmmcBackend/
-    cmmcBackend.slnx
-    cmmcBackend/
-      Controllers/
-      Properties/
-      Program.cs
-      WeatherForecast.cs
-frontend/
-  cmmcFrontend/
-    angular.json
-    package.json
-    package-lock.json
-    public/
-    src/
-      app/
-      main.ts
-      main.server.ts
-      server.ts
-  template/
-    tabler/
-docs/
-```
-
-| Componente | Responsabilidad actual | Entrada |
+| Área | Ubicación | Responsabilidad |
 |---|---|---|
-| API | Hospeda controladores, el endpoint de ejemplo y la documentación de desarrollo | `backend/cmmcBackend/cmmcBackend/Program.cs` |
-| Angular | Renderiza la pantalla inicial. El build genera paquetes de navegador y servidor y prerenderiza la ruta inicial | `frontend/cmmcFrontend/src/main.ts` y `src/main.server.ts` |
-| Express | Sirve archivos de navegador del build y delega las restantes solicitudes al motor de Angular | `frontend/cmmcFrontend/src/server.ts` |
-| Tabler | Conserva fuentes, documentación y licencias del template para una eventual integración | `frontend/template/tabler/` |
+| Angular | `frontend/cmmcFrontend/src/` | Arranque, rutas, interfaz, servicios y configuración de frontend |
+| Express | `frontend/cmmcFrontend/src/server.ts` | Servir el build de Angular y renderizar rutas no prerenderizadas |
+| API | `backend/cmmcBackend/CMMC.API/` | HTTP, CORS, Problem Details, health checks y documentación OpenAPI |
+| Application | `backend/cmmcBackend/CMMC.Application/` | Caso de uso de estado y contrato de conectividad |
+| Domain | `backend/cmmcBackend/CMMC.Domain/` | Estados de disponibilidad y regla para el estado general |
+| Infrastructure | `backend/cmmcBackend/CMMC.Infrastructure/` | Proveedor SQL Server, contexto EF Core y comprobación de conectividad |
+| Tabler upstream | `frontend/template/tabler/` | Fuentes, documentación, activos de referencia y licencias upstream |
 
-El frontend y la API usan puertos propios. Actualmente Angular no consume la API y Tabler permanece fuera del build de Angular. La solución parte del scaffold inicial y carece de persistencia e integraciones de negocio.
+`CMMC.API` registra `Application` e `Infrastructure` mediante inyección de dependencias. `Infrastructure` implementa el contrato de `Application`, y `Application` depende de `Domain`. El contexto de persistencia todavía tiene un modelo vacío, porque el alcance actual termina en la observación de infraestructura.
 
-[Frontend](FRONTEND.md) · [Backend](BACKEND.md) · [Tabler](TEMPLATE.md)
+[Frontend](FRONTEND.md) · [Backend](BACKEND.md) · [SQL Server](DATABASE.md)
