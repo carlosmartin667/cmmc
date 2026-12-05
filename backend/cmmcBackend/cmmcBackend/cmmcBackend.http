@@ -1,0 +1,11 @@
+@cmmcBackend_HostAddress = http://localhost:5268
+
+GET {{cmmcBackend_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{cmmcBackend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
