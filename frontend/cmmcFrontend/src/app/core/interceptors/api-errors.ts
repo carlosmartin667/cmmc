@@ -15,7 +15,7 @@ export const apiErrors: HttpInterceptorFn = (request, next) => {
   if (!request.context.get(CMMC_REQUEST)) return response;
 
   return response.pipe(
-    timeout({ first: 6000 }),
+    timeout({ each: 6000 }),
     catchError((error: unknown) => {
       if (error instanceof TimeoutError) {
         return throwError(() => new ApiFailure('La API superó el tiempo de espera de 6 segundos.'));
