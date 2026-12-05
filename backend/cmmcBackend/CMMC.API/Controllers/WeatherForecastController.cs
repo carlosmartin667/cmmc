@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace cmmcBackend.Controllers
+namespace CMMC.API.Controllers
 {
     [ApiController]
     [Route("[controller]")]

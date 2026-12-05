@@ -1,14 +1,15 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -17,10 +18,8 @@ if (app.Environment.IsDevelopment())
         options.SwaggerEndpoint("../openapi/v1.json", "CMMC API v1");
     });
     app.MapGet("/", () => Results.Redirect("/swagger/index.html")).ExcludeFromDescription();
+    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+    app.MapControllers();
 }
-
-app.UseAuthorization();
-
-app.MapControllers();
 
 app.Run();

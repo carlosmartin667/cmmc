@@ -1,4 +1,4 @@
-namespace cmmcBackend
+namespace CMMC.API
 {
     public class WeatherForecast
     {
