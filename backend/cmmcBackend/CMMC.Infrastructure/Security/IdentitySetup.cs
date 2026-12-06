@@ -42,6 +42,11 @@ public static class IdentitySetup
         services.AddSingleton<PasswordTiming>();
         services.AddOptions<IdentityMailOptions>().BindConfiguration("Security:Mail");
         services.AddScoped<IdentityMail>();
+        services.AddScoped<MailActivity>();
+        services.AddScoped<MailDelivery>();
+        services.AddSingleton<IEmailTransport, SmtpEmailTransport>();
+        services.AddSingleton<MailDeliveryQueue>();
+        services.AddHostedService(provider => provider.GetRequiredService<MailDeliveryQueue>());
         return services;
     }
 }

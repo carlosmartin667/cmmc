@@ -2,7 +2,7 @@ namespace CMMC.Application.Security;
 
 public interface IAuditService
 {
-    Task RecordAsync(AuditEvent action, CancellationToken cancellationToken);
+    Task RecordAsync(AuditEvent action, CancellationToken cancellationToken, AuditContext? capturedContext = null);
 }
 
 public sealed record AuditEvent(string EventType, string Module, string Action, int StatusCode, Guid? TargetUserId = null,

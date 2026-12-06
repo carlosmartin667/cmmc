@@ -8,9 +8,9 @@ namespace CMMC.Infrastructure.Security;
 
 public sealed class AuditService(CmmcDbContext db, IAuditContextAccessor accessor, SecurityDirectory directory, TimeProvider clock) : IAuditService
 {
-    public async Task RecordAsync(AuditEvent action, CancellationToken cancellationToken)
+    public async Task RecordAsync(AuditEvent action, CancellationToken cancellationToken, AuditContext? capturedContext = null)
     {
-        var context = accessor.Current;
+        var context = capturedContext ?? accessor.Current;
         var actor = context.ActorUserId is Guid id
             ? await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, cancellationToken)
             : null;

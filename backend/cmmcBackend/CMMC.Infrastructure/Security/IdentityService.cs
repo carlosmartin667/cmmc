@@ -105,13 +105,15 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         await transaction.CommitAsync(cancellationToken);
     }
 
-    public async Task ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken)
+    public async Task<bool> ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
         var user = await UserAsync(request.UserId, 400);
+        var firstConfirmation = !user.EmailConfirmed;
         DemandIdentity(await users.ConfirmEmailAsync(user, request.Token));
         await audit.RecordAsync(new(Authentication, Authentication, "EmailConfirmed", 204, user.Id), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        return firstConfirmation;
     }
 
     public async Task<AuthenticatorSetup> SetupAuthenticatorAsync(Guid id, Guid sessionId, string password, CancellationToken cancellationToken)

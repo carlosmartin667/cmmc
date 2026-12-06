@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 2026-12-06
+
+### Correo transaccional
+
+- Se configuró Gmail SMTP sobre STARTTLS y se añadió un comando interactivo para guardar las credenciales en User Secrets.
+- Se incorporaron cinco plantillas HTML y texto plano, procesamiento en segundo plano, reintentos limitados y auditoría correlacionada.
+
 ## 2026-12-05
 
 ### Autenticación, acceso y auditoría

@@ -40,19 +40,30 @@ internal static class AdministrationEndpoints
             .Secure(UsersModule, "List", PermissionCatalog.UsersRead);
         users.MapGet(ResourceRoute, (Guid id, HttpContext http, UserAdministration service, CancellationToken ct)
             => service.GetAsync(http.User.UserId(), id, ct)).Secure(UsersModule, "Read", PermissionCatalog.UsersRead);
-        users.MapPost("", async (CreateUserRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
+        users.MapPost("", async (CreateUserRequest input, HttpContext http, UserAdministration service, IdentityMail mail, CancellationToken ct) =>
         {
             var id = await service.CreateAsync(http.User.UserId(), input, ct);
+            await mail.NotifyAsync(id, IdentityEmailKind.Confirmation, ct);
             return Results.Created($"/api/users/{id:D}", new { id });
         }).Secure(UsersModule, "Create", PermissionCatalog.UsersCreate);
-        users.MapPut(ResourceRoute, async (Guid id, UpdateUserRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
+        users.MapPut(ResourceRoute, async (Guid id, UpdateUserRequest input, HttpContext http, UserAdministration service, IdentityMail mail, CancellationToken ct) =>
         {
-            await service.UpdateAsync(http.User.UserId(), id, input, ct);
+            var change = await service.UpdateAsync(http.User.UserId(), id, input, ct);
+            if (change.Changed)
+            {
+                await mail.NotifyPreviousEmailAsync(id, change.PreviousConfirmedAddress, ct);
+                await mail.NotifyAsync(id, IdentityEmailKind.Confirmation, ct);
+            }
+
             return Results.NoContent();
         }).Secure(UsersModule, "Update", PermissionCatalog.UsersUpdate);
-        users.MapPatch("/{id:guid}/status", async (Guid id, UserStatusRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
+        users.MapPatch("/{id:guid}/status", async (Guid id, UserStatusRequest input, HttpContext http, UserAdministration service, IdentityMail mail, CancellationToken ct) =>
         {
-            await service.SetStatusAsync(http.User.UserId(), id, input.Active, ct);
+            if (await service.SetStatusAsync(http.User.UserId(), id, input.Active, ct))
+            {
+                await mail.NotifyAsync(id, IdentityEmailKind.SecurityChanged, ct);
+            }
+
             return Results.NoContent();
         }).Secure(UsersModule, "Status");
         users.MapPut("/{id:guid}/roles", async (Guid id, AssignRolesRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
@@ -76,9 +87,10 @@ internal static class AdministrationEndpoints
             => service.HierarchyAsync(http.User.UserId(), http.User.UserId(), false, ct)).Secure("Hierarchy", "Read", PermissionCatalog.UsersRead);
         users.MapGet("/{id:guid}/subordinates", (Guid id, HttpContext http, UserAdministration service, CancellationToken ct, bool direct = false)
             => service.HierarchyAsync(http.User.UserId(), id, direct, ct)).Secure("Hierarchy", "Subordinates", PermissionCatalog.UsersRead);
-        users.MapPost("/{id:guid}/reset-password", async (Guid id, AdminPasswordRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
+        users.MapPost("/{id:guid}/reset-password", async (Guid id, AdminPasswordRequest input, HttpContext http, UserAdministration service, IdentityMail mail, CancellationToken ct) =>
         {
             await service.ResetAsync(http.User.UserId(), id, input.Password, ct);
+            await mail.NotifyAsync(id, IdentityEmailKind.PasswordChanged, ct);
             return Results.NoContent();
         }).Secure(UsersModule, "ResetPassword", PermissionCatalog.UsersResetPassword);
     }

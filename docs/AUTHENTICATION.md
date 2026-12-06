@@ -33,8 +33,24 @@ Set-Clipboard -Value $credential.GetNetworkCredential().Password
 
 Pegala en el formulario HTTPS y limpiá el portapapeles con `Set-Clipboard -Value ''`. Tras cambiarla, la credencial inicial deja de servir para ingresar. [Pantalla de ingreso](https://localhost:4000/ingresar)
 
-## Correo y segundo factor
+## Correo transaccional
 
-El adaptador SMTP requiere un relay TLS, remitente y un origen HTTPS en `Security:Mail`. Usá User Secrets o variables de proceso para las credenciales SMTP. La recuperación devuelve una respuesta genérica aunque el correo no esté disponible. La confirmación solicitada desde el perfil indica indisponibilidad cuando falta la configuración. Los enlaces colocan el token en el fragmento de URL. Los tokens de confirmación y recuperación duran 30 minutos.
+En desarrollo, CMMC usa `smtp.gmail.com:587` con STARTTLS obligatorio y el nombre de remitente **CMMC**. La cuenta autorizada se usa como remitente y usuario SMTP. Google requiere habilitar la verificación en dos pasos para usar una contraseña de aplicación. [Gmail SMTP](https://developers.google.com/workspace/gmail/imap/imap-smtp) · [Contraseñas de aplicación de Google](https://support.google.com/accounts/answer/185833)
+
+Ejecutá este comando en PowerShell para cargar la cuenta Gmail del remitente, su contraseña de aplicación con escritura oculta y la dirección destinataria de prueba.
+
+```powershell
+& 'C:\developer\cmmc\scripts\Configure-CmmcGmail.ps1'
+```
+
+El comando guarda los valores en User Secrets de `CMMC.API`. Reiniciá la API después de configurarlos. `Security:Mail:TestRecipient` identifica un buzón de prueba. La entrega normal se dirige a la dirección de cada cuenta. `Security:Mail:FrontendOrigin` contiene el origen HTTPS de la aplicación local. Para otro relay SMTP, conservá las claves `Security:Mail` y configurá el host, puerto, remitente y credenciales correspondientes. `IEmailTransport` permite sustituir el adaptador.
+
+CMMC genera mensajes de confirmación, recuperación, bienvenida tras confirmar, cambio de contraseña y cambios de seguridad relacionados con segundo factor, estado de cuenta o cambio de correo. El aviso de cambio de correo se envía a la dirección anterior si estaba verificada. Cada mensaje incluye HTML adaptable y texto plano. Los enlaces de confirmación y recuperación llevan el token en el fragmento de URL y vencen a los 30 minutos. Un restablecimiento exitoso invalida el token de recuperación.
+
+La recuperación mantiene una respuesta genérica. La confirmación solicitada desde el perfil devuelve indisponibilidad si la configuración falta o la cola está llena. El procesamiento usa una cola en memoria de 64 entradas con vencimiento de cinco minutos. Un reinicio descarta los mensajes pendientes. Los estados temporales SMTP 421, 450, 451, 452 y 454 permiten hasta tres intentos totales. Un error de red o un tiempo de espera puede dejar el resultado indeterminado y se registra sin reintentar.
+
+La auditoría `Accepted` acredita la aceptación del mensaje por el relay SMTP. Verificá la recepción efectiva observando el mensaje en el buzón destinatario, incluidas las carpetas de correo no deseado. Para una prueba completa, abrí desde ese buzón los dos enlaces y verificá la confirmación y el ingreso con la contraseña nueva. [Auditoría](AUDIT.md)
+
+## Segundo factor
 
 Generá la clave TOTP desde Mi seguridad y añadila en una aplicación autenticadora. Verificá el código para activar el segundo factor. Conservá los códigos de recuperación fuera de CMMC. Cada código se consume una vez. Activar, desactivar o renovar los códigos cierra las sesiones activas.
