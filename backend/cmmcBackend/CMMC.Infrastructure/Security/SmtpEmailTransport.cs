@@ -40,12 +40,14 @@ public sealed class SmtpEmailTransport(IOptions<IdentityMailOptions> configurati
         var options = configuration.Value;
         if (!options.IsConfigured()) return new(EmailDeliveryStatus.Unavailable, 0);
 
-        for (var attempt = 1; ; attempt++)
+        var result = await AttemptAsync(options, content, 1, cancellationToken);
+        for (var attempt = 2; attempt <= MaxAttempts && result.Status == EmailDeliveryStatus.RetryExhausted; attempt++)
         {
-            var result = await AttemptAsync(options, content, attempt, cancellationToken);
-            if (result.Status != EmailDeliveryStatus.RetryExhausted || attempt == MaxAttempts) return result;
-            await Task.Delay(TimeSpan.FromSeconds(attempt), clock, cancellationToken);
+            await Task.Delay(TimeSpan.FromSeconds(attempt - 1), clock, cancellationToken);
+            result = await AttemptAsync(options, content, attempt, cancellationToken);
         }
+
+        return result;
     }
 
     private static async Task<EmailDeliveryResult> AttemptAsync(
