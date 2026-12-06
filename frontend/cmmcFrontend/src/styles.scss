@@ -101,6 +101,10 @@ body {
 .w-100 { width: 100%; }
 .border-top { border-top: 1px solid var(--tblr-border-color); }
 
+output.alert {
+  display: block;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

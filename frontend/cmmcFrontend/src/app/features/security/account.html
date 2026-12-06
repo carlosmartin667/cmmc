@@ -1,5 +1,5 @@
 @if (feedback.error()) { <p class="alert alert-danger" role="alert">{{ feedback.error() }}</p> }
-@if (feedback.notice()) { <p class="alert alert-success" role="status">{{ feedback.notice() }}</p> }
+@if (feedback.notice()) { <output class="alert alert-success">{{ feedback.notice() }}</output> }
 @switch (section) {
   @case ('profile') {
     <h1>Mi perfil</h1>

@@ -5,7 +5,7 @@
       <div class="card-body">
         <h1 id="account-title" class="h2 text-center mb-4">{{ title() }}</h1>
         @if (feedback()) {
-          <p class="alert" [class.alert-danger]="error()" [class.alert-success]="!error()" role="status">{{ feedback() }}</p>
+          <output class="alert" [class.alert-danger]="error()" [class.alert-success]="!error()">{{ feedback() }}</output>
         }
         @if (mode === 'invalid' || mode === 'expired') {
           <p>{{ mode === 'invalid' ? 'Tu cuenta no tiene acceso a esta sección.' : 'Ingresá nuevamente para continuar.' }}</p>
