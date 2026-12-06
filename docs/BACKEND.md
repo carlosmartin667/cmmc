@@ -7,6 +7,8 @@ La solución `backend/cmmcBackend/CMMC.slnx` compila cuatro proyectos con `net11
 | `http` | `http://localhost:5268` | `Development` |
 | `https` | `https://localhost:7268` y `http://localhost:5268` | `Development` |
 
-`CMMC.API/Properties/launchSettings.json` define los perfiles. Los iniciadores compatibles con `launchBrowser` abren Swagger. HTTPS requiere un certificado válido para `localhost`. `appsettings.Development.json` declara los orígenes `http://localhost:4200` y `http://localhost:4000` para solicitudes `GET`. El proxy de Angular permite operar en el mismo origen durante `ng serve`.
+`CMMC.API/Properties/launchSettings.json` define los perfiles. HTTPS requiere un certificado válido para `localhost`. `appsettings.Development.json` declara los orígenes exactos `https://localhost:4200` y `https://localhost:4000` para el navegador. Las rutas `/api` exigen HTTPS.
 
-La API registra errores con el logging del framework y produce Problem Details en errores HTTP manejados. Health checks y endpoints de estado se mapean solo en `Development`. Los endpoints devuelven datos operativos mínimos. [API](API.md) · [Conexión SQL](DATABASE.md)
+La API registra errores con el logging del framework y produce Problem Details en errores HTTP manejados. Health checks, estado técnico, Swagger y OpenAPI se mapean solo en `Development`. La consulta de estado requiere `SystemStatus.Read`. [API](API.md) · [Conexión SQL](DATABASE.md)
+
+El readiness y el estado del sistema usan el mismo contrato de conectividad, que se implementa con `CmmcDbContext`. La comprobación de SQL tiene un límite de cuatro segundos.

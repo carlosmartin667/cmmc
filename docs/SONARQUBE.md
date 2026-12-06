@@ -44,3 +44,29 @@ El análisis final de frontend corresponde a `dab8992` y el de backend a `2598fe
 | Quality Gate | Passed | Failed | Passed | Failed |
 
 En los dos análisis finales, la cobertura de código nuevo fue **0,0 %** frente al umbral de **80 %**. Los dos Gates registraron **0 % de duplicación** y **0 hallazgos nuevos**. SonarQube no registró hotspots que requirieran revisión. Las suites quedaron intactas y la medida de cobertura de SonarQube corresponde a todo el código analizado, incluidos archivos que las dos pruebas existentes de Angular no ejecutan.
+
+## Validación local de la revisión b8a8885
+
+| Métrica | Frontend | Backend |
+|---|---:|---:|
+| Cobertura total de SonarQube | 86,5 % | 95,5 % |
+| Cobertura de código nuevo | 90,4 % | 94,3 % |
+| Duplicación total y de código nuevo | 0 % | 0 % |
+| Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| Mantenibilidad, fiabilidad y seguridad | A / A / A | A / A / A |
+| Quality Gate Sonar way | Aprobado | Aprobado |
+
+Angular importó el LCOV de 11 pruebas, incluidas las dos versionadas y nueve auxiliares. .NET importó la cobertura de solicitudes HTTP instrumentadas con `dotnet-coverage` en desarrollo y producción. La captura de .NET se realizó durante la recuperación de SQL Server, por lo que ejercitó el modo sin conexión. Se mantuvieron los umbrales y las suites de GitHub Actions. [Validaciones de CI](CI-CD.md)
+
+## Resultados de la etapa 6
+
+| Métrica | Frontend `6e86b5c` | Backend `4bdab5d` |
+|---|---:|---:|
+| Cobertura total | 84,2 % | 90,4 % |
+| Cobertura de código nuevo | 86,2 % | 90,4 % |
+| Duplicación de código nuevo | 0,0 % | 0,0 % |
+| Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| Mantenibilidad, fiabilidad y seguridad | A / A / A | A / A / A |
+| Quality Gate | Aprobado | Aprobado |
+
+Angular importó cobertura de 30 pruebas, incluidas las dos versionadas. El backend importó solicitudes HTTP contra SQL aislado, la ejecución idempotente del bootstrap y la generación de SQL de avance y reversión. El script de avance coincidió con el SQL aplicado en `cmmcDB`. El SQL de reversión se generó para revisión. Se mantuvieron los umbrales, las suites versionadas y el alcance de código productivo. CI usa sus suites versionadas, por lo que sus métricas de cobertura pueden diferir. [CI](CI-CD.md)

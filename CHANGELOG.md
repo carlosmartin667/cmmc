@@ -2,6 +2,19 @@
 
 ## 2026-12-05
 
+### Autenticación, acceso y auditoría
+
+- Se incorporaron Identity, JWT RS256, sesiones con renovación y revocación, contraseña inicial obligatoria y TOTP.
+- Se añadieron roles dinámicos, concesiones por rol y usuario, jerarquía, auditoría y configuración autorizada.
+- Se aplicó la migración de seguridad a `cmmcDB` tras verificar un backup SQL con checksum.
+- Se integraron las pantallas de acceso y administración con Angular y Tabler sobre HTTPS.
+
+### Recuperación de SQL Server y validación
+
+- Se verificó el vencimiento de Enterprise Evaluation en `MSSQLSERVER` y se comprobó la integridad del respaldo en frío antes de abrir el asistente de cambio de edición.
+- Se corrigió el timeout HTTP de Angular para que el evento de envío también quede seguido por un plazo de seis segundos de inactividad.
+- Los análisis locales de Angular y .NET aprobaron los Quality Gates con cobertura de pruebas auxiliares ejecutadas fuera del repositorio.
+
 ### Segunda etapa de desarrollo
 
 - Se integraron Tabler y sus iconos en un layout Angular con navegación, preferencias y estado del sistema.

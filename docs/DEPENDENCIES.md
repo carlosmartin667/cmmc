@@ -9,7 +9,7 @@ Las versiones de Angular corresponden a `package-lock.json` (formato 3) tras `np
 | `@angular/common`, `compiler`, `core`, `forms`, `platform-browser`, `platform-server`, `router` | 22.3.2 | Runtime, compilación, rutas y renderizado de Angular |
 | `@angular/ssr` | 22.3.0 | Renderizado y prerenderizado del servidor |
 | Express | 5.3.0 | Servidor Node.js |
-| RxJS | 7.8.2 | Utilidades reactivas |
+| RxJS | 7.8.2 | Utilidades reactivas y timeout de inactividad de solicitudes HTTP |
 | tslib | 2.9.1 | Funciones auxiliares de TypeScript |
 | `@angular/build`, `@angular/cli` | 22.3.0 | Compilación, servidor de desarrollo y ejecución de pruebas |
 | `@angular/compiler-cli` | 22.3.2 | Compilador Angular para la cadena de herramientas |
@@ -34,6 +34,8 @@ Node.js 26.13.1, TypeScript 6.0.3 y RxJS 7.8.2 cumplen los intervalos publicados
 | `Microsoft.AspNetCore.OpenApi` | 11.0.0 | Directo, generación y publicación de OpenAPI |
 | `Microsoft.OpenApi` | 3.11.0 | Transitivo, modelo y serialización del documento |
 | `Swashbuckle.AspNetCore.SwaggerUI` | 11.0.1 | Directo, middleware de Swagger UI para .NET 11 |
+| `Microsoft.AspNetCore.Authentication.JwtBearer` | 11.0.0 | Directo en API, validación de JWT Bearer |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 11.0.0 | Directo en Infrastructure, cuentas y almacenes Identity |
 | `Microsoft.EntityFrameworkCore.SqlServer` | 11.0.0 | Directo en Infrastructure, proveedor oficial de persistencia |
 | `Microsoft.EntityFrameworkCore.Design` | 11.0.0 | Directo y privado en API, soporte de diseño de EF |
 | `Microsoft.Data.SqlClient` | 7.1.1 | Transitivo, cliente de SQL Server |

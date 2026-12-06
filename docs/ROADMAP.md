@@ -4,9 +4,9 @@
 |---|---|
 | Tabler y Angular | Layout integrado, preferencias de tema, rutas y pantalla de estado |
 | API | Backend modular, endpoints de estado, health checks y Swagger en desarrollo |
-| SQL Server | Proveedor y contexto listos. Creación y verificación positiva de `cmmcDB` sujetas al inicio del servicio local |
-| Comunicación | Proxy Angular, orígenes exactos y consumo del endpoint real con estados degradados |
-| Calidad | CI para frontend y backend. Los Gates de SonarQube quedan pendientes por cobertura de código nuevo |
-| Autenticación de CMMC | Excluida de esta etapa |
+| SQL Server | Enterprise Developer en `MSSQLSERVER02`. `cmmcDB` online, con respaldo SQL verificado y migración aplicada |
+| Comunicación | HTTPS, orígenes CORS exactos, JWT Bearer y health checks independientes |
+| Calidad | CI para frontend y backend. Ambos Quality Gates aprobaron con cobertura auxiliar local |
+| Autenticación de CMMC | JWT, sesiones, TOTP, administración, permisos y auditoría. La entrega de correo depende de un relay SMTP autorizado |
 
-El primer trabajo pendiente de infraestructura es verificar `cmmcDB` con el servicio Windows activo. Los cambios de dominio, autenticación y despliegue requieren un alcance propio.
+Los cambios de dominio y el despliegue público requieren un alcance propio.

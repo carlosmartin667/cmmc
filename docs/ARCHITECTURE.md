@@ -12,6 +12,8 @@ El frontend, la API y SQL Server se ejecutan como procesos independientes. El fr
 | Infrastructure | `backend/cmmcBackend/CMMC.Infrastructure/` | Proveedor SQL Server, contexto EF Core y comprobación de conectividad |
 | Tabler upstream | `frontend/template/tabler/` | Fuentes, documentación, activos de referencia y licencias upstream |
 
-`CMMC.API` registra `Application` e `Infrastructure` mediante inyección de dependencias. `Infrastructure` implementa el contrato de `Application`, y `Application` depende de `Domain`. El contexto de persistencia todavía tiene un modelo vacío, porque el alcance actual termina en la observación de infraestructura.
+`CMMC.API` registra `Application` e `Infrastructure` mediante inyección de dependencias. `Infrastructure` implementa la persistencia de Identity, seguridad y auditoría. Application contiene contratos y modelos de operación, y Domain contiene el catálogo de permisos. [Modelo SQL](DATABASE-MODEL.md)
+
+El arranque y el liveness de la API son independientes de SQL Server. El readiness comprueba la conexión por medio de Infrastructure y la pantalla de estado muestra el resultado de forma separada.
 
 [Frontend](FRONTEND.md) · [Backend](BACKEND.md) · [SQL Server](DATABASE.md)

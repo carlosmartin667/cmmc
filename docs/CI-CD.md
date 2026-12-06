@@ -9,6 +9,8 @@ GitHub Actions ejecuta `Frontend CI` y `Backend CI` con un push a `main`, en pul
 
 La integración de SonarQube se ejecuta desde el equipo de desarrollo mientras el servicio esté en `localhost:9000`. Un runner alojado de GitHub tiene su propio localhost. La validación de CI está disponible de forma independiente. [Procedimiento local](SONARQUBE.md)
 
+La cobertura auxiliar obtenida durante la recuperación de SQL Server y la etapa 6 corresponde a análisis locales. Frontend CI usa las dos pruebas Angular versionadas y Backend CI ejecuta el comando de pruebas de la solución actual. Los escenarios auxiliares de autenticación, permisos y auditoría usaron una base SQL aislada. Reproducir la cobertura local requiere una captura equivalente de Angular y solicitudes HTTP instrumentadas de .NET. [Resultados de SonarQube](SONARQUBE.md)
+
 Para una futura conexión autorizada mediante HTTPS, configura `SONAR_ANALYSIS_ENABLED=true`, `SONAR_HOST_URL` y un secreto de análisis independiente para cada workflow, `SONAR_FRONTEND_TOKEN` y `SONAR_BACKEND_TOKEN`. La ejecución manual desde `main` debe habilitar la entrada `sonar`. Los eventos de pull request quedan en el camino de validación sin secretos.
 
 Un runner propio puede acceder al servidor local desde una máquina autorizada. Este repositorio público requeriría aislar ese runner y excluir código de pull requests sin confianza del runner propio. Los workflows actuales usan runners alojados y cubren solo integración continua.

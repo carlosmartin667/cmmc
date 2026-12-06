@@ -5,7 +5,7 @@
 | Comando en `frontend/cmmcFrontend` | Resultado |
 |---|---|
 | `npm ci` | Instala el lockfile |
-| `npm start` | Sirve Angular en [http://localhost:4200/](http://localhost:4200/) |
+| `npm start -- --ssl --ssl-cert ruta.pem --ssl-key ruta.key` | Sirve Angular en [https://localhost:4200/](https://localhost:4200/) |
 | `npm run typecheck` | Comprueba TypeScript de aplicación y pruebas |
 | `npm run lint` | Analiza TypeScript y plantillas, incluidas reglas de accesibilidad |
 | `npm test -- --watch=false` | Ejecuta las pruebas existentes |
@@ -13,15 +13,18 @@
 | `npm run build -- --configuration development` | Compila en modo de desarrollo |
 | `npm run build` | Genera el build de producción bajo `dist/cmmcFrontend/` |
 
-`src/environments/` declara la URL base y los enlaces de documentación. En `ng serve`, el proxy reenvía `/api/**` a `http://localhost:5268`. El build probado en Express usa esa misma API de forma directa y el origen exacto autorizado. Las comprobaciones se ejecutan en el navegador después de renderizar, por lo que el prerenderizado funciona con la API detenida. El interceptor tiene un límite de seis segundos. La pantalla permite cancelar la solicitud y presenta la API y la base como estados separados.
+`src/environments/` declara la URL HTTPS de la API y los enlaces de documentación. Angular y Express usan orígenes de desarrollo autorizados en CORS. El interceptor de estado cancela la solicitud tras seis segundos sin recibir un evento HTTP nuevo. La pantalla presenta disponibilidad de la API y de SQL en indicadores independientes.
+
+Las pantallas privadas incluyen perfil, seguridad, sesiones, actividad, usuarios, roles y permisos, jerarquía, auditoría, configuración y estado del sistema. Los guards y la navegación consultan el perfil. Las políticas de la API aplican los controles efectivos. [Autenticación](AUTHENTICATION.md) · [Autorización](AUTHORIZATION.md)
 
 ## Express y prerenderizado
 
-El servidor Express conserva el renderizado Angular. El build prerenderiza `/` y `/estado` y devuelve una página de error con HTTP `404` para una ruta desconocida. Express escucha en `localhost` y limita el host mediante la configuración de Angular.
+El servidor Express conserva el renderizado Angular. Prerenderiza `/ingresar` y `/recuperar`. Las rutas privadas reciben una página base sin información de sesión y la aplicación las completa en el navegador. Las rutas desconocidas devuelven HTTP `404`. Express escucha en HTTPS en `localhost`, con host restringido y sin caché de respuestas privadas.
 
 ```powershell
-$env:NG_ALLOWED_HOSTS = 'localhost'
+$env:CMMC_TLS_CERT = "$env:USERPROFILE/CMMC-local/tls/localhost.pem"
+$env:CMMC_TLS_KEY = "$env:USERPROFILE/CMMC-local/tls/localhost.key"
 npm run serve:ssr:cmmcFrontend
 ```
 
-Abre [http://localhost:4000/](http://localhost:4000/). `PORT` permite elegir un puerto distinto para el proceso. Si cambias el origen desde el que el navegador llama a la API, actualiza la lista de orígenes permitidos del backend. [Perfiles y CORS](BACKEND.md)
+Abre [https://localhost:4000/ingresar](https://localhost:4000/ingresar). `PORT` permite elegir un puerto distinto para el proceso. Si cambia el origen, actualiza la lista de orígenes permitidos de la API. [Perfiles y CORS](BACKEND.md)

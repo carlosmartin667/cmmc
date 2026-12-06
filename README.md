@@ -1,30 +1,32 @@
 # CMMC
 
-CMMC reúne un panel Angular 22 con el sistema visual de Tabler y una API ASP.NET Core .NET 11. La pantalla de estado consulta la disponibilidad de la API y de la base SQL Server `cmmcDB`. El proyecto funciona en desarrollo local y mantiene fuera de esta etapa la autenticación de usuarios y el despliegue público.
+CMMC reúne un panel Angular 22 con Tabler y una API ASP.NET Core .NET 11, con usuarios, JWT, permisos, jerarquía y auditoría en SQL Server `cmmcDB`. La aplicación se ejecuta en desarrollo local.
 
 ## Inicio rápido
 
-Usa .NET SDK **11.0.100**, Node.js **26.13.1** y npm **12.2.3**. Ejecuta los bloques en terminales separadas desde la raíz. Para comprobar el estado positivo de SQL Server, prepara primero la base y configura la conexión. [Configuración del entorno](docs/SETUP.md) · [Base de datos](docs/DATABASE.md)
+Usa .NET SDK **11.0.100**, Node.js **26.13.1** y npm **12.2.3**. Ejecuta los bloques en terminales separadas desde la raíz. Prepará la conexión, el certificado local y el acceso inicial antes de abrir el panel. [Configuración del entorno](docs/SETUP.md) · [Primer acceso](docs/AUTHENTICATION.md)
+
+La API puede iniciarse con SQL Server detenido. Liveness comprueba que el host responde y readiness devuelve `503` hasta que EF Core pueda abrir la conexión. El acceso privado requiere una sesión válida en SQL Server. [Contrato de la API](docs/API.md)
 
 ```powershell
 Set-Location backend/cmmcBackend
 dotnet restore CMMC.slnx
-dotnet run --project CMMC.API --launch-profile http
+dotnet run --project CMMC.API --launch-profile https
 ```
 
 ```powershell
 Set-Location frontend/cmmcFrontend
 npm ci
-npm start
+npm start -- --ssl --ssl-cert "$env:USERPROFILE/CMMC-local/tls/localhost.pem" --ssl-key "$env:USERPROFILE/CMMC-local/tls/localhost.key"
 ```
 
 | Servicio | Dirección |
 |---|---|
-| Panel | [http://localhost:4200/](http://localhost:4200/) |
-| Estado del sistema | [http://localhost:4200/estado](http://localhost:4200/estado) |
-| Estado de la API | [http://localhost:5268/api/system/status](http://localhost:5268/api/system/status) |
-| Disponibilidad | [Live](http://localhost:5268/health/live) · [Ready](http://localhost:5268/health/ready) |
-| Swagger y OpenAPI | [Swagger HTTP](http://localhost:5268/swagger) · [Swagger HTTPS](https://localhost:7268/swagger) · [OpenAPI JSON](http://localhost:5268/openapi/v1.json) |
+| Panel | [Ingreso Angular](https://localhost:4200/ingresar) · [Ingreso Express](https://localhost:4000/ingresar) |
+| Estado del sistema | [Estado Angular](https://localhost:4200/estado) |
+| Estado de la API | [Estado autenticado](https://localhost:7268/api/system/status) |
+| Disponibilidad | [Live](https://localhost:7268/health/live) · [Ready](https://localhost:7268/health/ready) |
+| Swagger y OpenAPI | [Swagger](https://localhost:7268/swagger) · [OpenAPI JSON](https://localhost:7268/openapi/v1.json) |
 
 ## Documentación
 
@@ -36,6 +38,12 @@ npm start
 | Backend, configuración y perfiles | [BACKEND](docs/BACKEND.md) |
 | Contrato de la API | [API](docs/API.md) |
 | SQL Server y Entity Framework Core | [DATABASE](docs/DATABASE.md) |
+| Modelo SQL y migraciones | [DATABASE-MODEL](docs/DATABASE-MODEL.md) |
+| Autenticación y sesiones | [AUTHENTICATION](docs/AUTHENTICATION.md) |
+| Roles y permisos | [AUTHORIZATION](docs/AUTHORIZATION.md) |
+| Administración de usuarios | [USERS](docs/USERS.md) |
+| Jerarquía organizacional | [HIERARCHY](docs/HIERARCHY.md) |
+| Auditoría y logging | [AUDIT](docs/AUDIT.md) · [LOGGING](docs/LOGGING.md) |
 | Tabler y licencias | [TEMPLATE](docs/TEMPLATE.md) |
 | Componentes, temas y accesibilidad | [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md) |
 | Versiones y dependencias | [DEPENDENCIES](docs/DEPENDENCIES.md) |

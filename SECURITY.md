@@ -10,6 +10,6 @@ Reporta un problema por un canal privado al mantenedor. Incluye el commit afecta
 
 ## Superficie actual
 
-La API y el frontend escuchan en loopback durante el desarrollo. Los endpoints técnicos, Swagger y OpenAPI se mapean en `Development`. Los orígenes de CORS se enumeran mediante opciones y el proxy de Angular usa el servidor local. El contrato técnico expone disponibilidad y fecha de comprobación. [API y salud](docs/API.md)
+La API y el frontend escuchan en loopback durante el desarrollo. Los endpoints técnicos, Swagger y OpenAPI se mapean en `Development`. Los endpoints de aplicación requieren HTTPS y CORS especifica orígenes completos. JWT Bearer autentica la API y la base decide los permisos, las sesiones y el alcance. [API y salud](docs/API.md) · [Autorización](docs/AUTHORIZATION.md)
 
-La autenticación de usuarios y los despliegues públicos quedan fuera de esta fase. SonarQube conserva su acceso local. Los workflows de CI limitan los secretos de análisis a ejecuciones manuales en `main` con configuración explícita. [CI](docs/CI-CD.md)
+La cookie de renovación se restringe al flujo de autenticación, con protección CSRF por origen y encabezado. Las rutas privadas se renderizan en el navegador. SonarQube conserva su acceso local y CI limita los secretos de análisis a ejecuciones manuales autorizadas. [Autenticación](docs/AUTHENTICATION.md) · [CI](docs/CI-CD.md)

@@ -1,5 +1,18 @@
 # Herramientas y auditoría del entorno
 
+## Etapa 6
+
+- La skill ASP.NET Core y Microsoft Learn guiaron Identity, JWT Bearer, OpenAPI y EF Core. La documentación de Angular y OWASP aportó las referencias de SSR, interceptores y prevención CSRF. OpenAI Developers se consultó para la configuración MCP. [Docs MCP](https://developers.openai.com/learn/docs-mcp)
+- SQL Server, `sqlcmd` y `dotnet ef` verificaron el backup, la migración, los metadatos y la conectividad. PowerShell conservó la credencial inicial y la firma fuera de Git.
+- Browser mediante Chrome y Computer Use confirmaron la redirección del área privada y la pantalla de ingreso. Vitest y las solicitudes HTTP aisladas ejercitaron las rutas de la aplicación.
+- SonarScanner CLI, SonarScanner para .NET y SonarQube MCP midieron y verificaron cada proyecto. Git y GitHub Actions se utilizaron para la publicación y la verificación. [SonarQube](SONARQUBE.md) · [CI](CI-CD.md)
+
+## Recuperación de SQL Server 2025
+
+- Microsoft Learn y el medio oficial de SQL Server confirmaron la ruta de cambio de Enterprise Evaluation a Enterprise Developer. PowerShell verificó la firma de Microsoft y el Visor de eventos registró el error de vencimiento.
+- PowerShell y Robocopy generaron el respaldo en frío. Se verificaron los tamaños y los SHA-256 antes de abrir el asistente. Computer Use comprobó la edición seleccionada en la ventana de Setup elevada. [Base de datos](DATABASE.md)
+- Vitest y `dotnet-coverage` generaron cobertura auxiliar fuera del repositorio. SonarScanner la importó y SonarQube MCP confirmó ambos Quality Gates. [Métricas](SONARQUBE.md)
+
 ## Uso en la segunda etapa
 
 | Herramienta autorizada | Uso comprobado |
