@@ -14,10 +14,15 @@ public enum IdentityEmailKind
 }
 
 public sealed class IdentityMail(UserManager<CmmcUser> users, MailDeliveryQueue queue, IAuditContextAccessor auditContext,
-    IOptions<IdentityMailOptions> options, MailActivity activity, TimeProvider clock)
+    IOptions<IdentityMailOptions> options, IAuditService audit, MailActivity activity, TimeProvider clock)
 {
-    public Task SendRecoveryAsync(ForgotPasswordRequest request, CancellationToken cancellationToken) =>
-        EnqueueAsync(IdentityEmailKind.Recovery, null, request.Email.Trim(), cancellationToken);
+    private const string Authentication = "Authentication";
+
+    public async Task SendRecoveryAsync(ForgotPasswordRequest request, CancellationToken cancellationToken)
+    {
+        await EnqueueAsync(IdentityEmailKind.Recovery, null, request.Email.Trim(), cancellationToken);
+        await audit.RecordAsync(new(Authentication, Authentication, "RecoveryRequested", 202), cancellationToken);
+    }
 
     public async Task ResendConfirmationAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -26,7 +31,16 @@ public sealed class IdentityMail(UserManager<CmmcUser> users, MailDeliveryQueue 
             throw new SecurityOperationException(401, "Autenticación requerida.");
         }
 
-        if (user.EmailConfirmed) return;
+        if (!user.EmailConfirmed)
+        {
+            await EnqueueConfirmationAsync(id, cancellationToken);
+        }
+
+        await audit.RecordAsync(new(Authentication, Authentication, "ConfirmationRequested", 202, id), cancellationToken);
+    }
+
+    private async Task EnqueueConfirmationAsync(Guid id, CancellationToken cancellationToken)
+    {
         if (!options.Value.IsConfigured())
         {
             await activity.RecordAsync(IdentityEmailKind.Confirmation, "Unavailable", 503, id, auditContext.Current, cancellationToken);
