@@ -70,3 +70,18 @@ Angular importó el LCOV de 11 pruebas, incluidas las dos versionadas y nueve au
 | Quality Gate | Aprobado | Aprobado |
 
 Angular importó cobertura de 30 pruebas, incluidas las dos versionadas. El backend importó solicitudes HTTP contra SQL aislado, la ejecución idempotente del bootstrap y la generación de SQL de avance y reversión. El script de avance coincidió con el SQL aplicado en `cmmcDB`. El SQL de reversión se generó para revisión. Se mantuvieron los umbrales, las suites versionadas y el alcance de código productivo. CI usa sus suites versionadas, por lo que sus métricas de cobertura pueden diferir. [CI](CI-CD.md)
+
+## Validación del correo transaccional
+
+El análisis local de .NET para `983d164` importó la cobertura de la prueba HTTP con SQL Server aislado y un relay STARTTLS local. Los escenarios ejercitaron las cinco plantillas, confirmación, restablecimiento, rechazo al reutilizar el token de recuperación, respuestas transitorias y permanentes y auditoría. La captura de esta revisión se centró en los flujos de correo. El análisis mantuvo todo el backend en su alcance habitual y conservó los umbrales de Sonar way.
+
+| Métrica | Backend `983d164` |
+|---|---:|
+| Cobertura total | 47,5 % |
+| Cobertura de código nuevo | 47,1 % |
+| Umbral de cobertura de código nuevo | 80 % |
+| Duplicación total y de código nuevo | 0,0 % |
+| Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 |
+| Quality Gate | Rechazado por cobertura |
+
+La verificación con Gmail alcanzó la negociación STARTTLS y la validación del certificado de `smtp.gmail.com:587`. La autenticación y la recepción en el buzón están pendientes de la configuración local de la cuenta autorizada. [SonarQube local](http://localhost:9000/dashboard?id=cmmc-backend) · [Configuración de Gmail](AUTHENTICATION.md#correo-transaccional)
