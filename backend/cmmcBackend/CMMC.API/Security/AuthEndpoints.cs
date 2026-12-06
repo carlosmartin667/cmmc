@@ -76,35 +76,39 @@ internal static class AuthEndpoints
 
     private static void MapSignIn(RouteGroupBuilder routes)
     {
-        routes.MapPost("/login", async (LoginRequest input, HttpContext http, IOptions<FrontendOptions> frontend,
-            IdentityService identity, JwtTokens jwt, CancellationToken ct) =>
-        {
-            if (!RequestSecurity.CookieOperationAllowed(http, frontend)) return Results.Forbid();
-            if (!jwt.IsReady) return Unavailable();
-            var result = await identity.LoginAsync(input, ct);
-            if (result.Session is not null) return Grant(http, jwt, result.Session);
-            return result.Challenge is null ? Results.Unauthorized() : Results.Accepted(value: new LoginChallengeResponse(result.Challenge));
-        }).PublicAuth("Login").Produces<AccessResponse>().Produces<LoginChallengeResponse>(202);
+        routes.MapPost("/login", LoginAsync).PublicAuth("Login").Produces<AccessResponse>().Produces<LoginChallengeResponse>(202);
+        routes.MapPost("/2fa/verify", VerifyLoginAsync).PublicAuth("TwoFactorVerify").Produces<AccessResponse>();
+        routes.MapPost("/refresh", RefreshAsync).PublicAuth("Refresh").Produces<AccessResponse>();
+    }
 
-        routes.MapPost("/2fa/verify", async (VerifyRequest input, HttpContext http, IOptions<FrontendOptions> frontend,
-            IdentityService identity, JwtTokens jwt, CancellationToken ct) =>
-        {
-            if (!RequestSecurity.CookieOperationAllowed(http, frontend)) return Results.Forbid();
-            if (!jwt.IsReady) return Unavailable();
-            var result = await identity.VerifyLoginAsync(input, ct);
-            return result is null ? Results.Unauthorized() : Grant(http, jwt, result);
-        }).PublicAuth("TwoFactorVerify").Produces<AccessResponse>();
+    private static async Task<IResult> LoginAsync(LoginRequest input, HttpContext http, IOptions<FrontendOptions> frontend,
+        IdentityService identity, JwtTokens jwt, CancellationToken ct)
+    {
+        if (!RequestSecurity.CookieOperationAllowed(http, frontend)) return Results.Forbid();
+        if (!jwt.IsReady) return Unavailable();
+        var result = await identity.LoginAsync(input, ct);
+        if (result.Session is not null) return Grant(http, jwt, result.Session);
+        return result.Challenge is null ? Results.Unauthorized() : Results.Accepted(value: new LoginChallengeResponse(result.Challenge));
+    }
 
-        routes.MapPost("/refresh", async (HttpContext http, IOptions<FrontendOptions> frontend,
-            SessionService sessions, JwtTokens jwt, CancellationToken ct) =>
-        {
-            if (!RequestSecurity.CookieOperationAllowed(http, frontend)) return Results.Forbid();
-            if (!jwt.IsReady) return Unavailable();
-            var result = await sessions.RefreshAsync(http.Request.Cookies[RequestSecurity.RefreshCookie], ct);
-            if (result is not null) return Grant(http, jwt, result);
-            Clear(http);
-            return Results.Unauthorized();
-        }).PublicAuth("Refresh").Produces<AccessResponse>();
+    private static async Task<IResult> VerifyLoginAsync(VerifyRequest input, HttpContext http, IOptions<FrontendOptions> frontend,
+        IdentityService identity, JwtTokens jwt, CancellationToken ct)
+    {
+        if (!RequestSecurity.CookieOperationAllowed(http, frontend)) return Results.Forbid();
+        if (!jwt.IsReady) return Unavailable();
+        var result = await identity.VerifyLoginAsync(input, ct);
+        return result is null ? Results.Unauthorized() : Grant(http, jwt, result);
+    }
+
+    private static async Task<IResult> RefreshAsync(HttpContext http, IOptions<FrontendOptions> frontend,
+        SessionService sessions, JwtTokens jwt, CancellationToken ct)
+    {
+        if (!RequestSecurity.CookieOperationAllowed(http, frontend)) return Results.Forbid();
+        if (!jwt.IsReady) return Unavailable();
+        var result = await sessions.RefreshAsync(http.Request.Cookies[RequestSecurity.RefreshCookie], ct);
+        if (result is not null) return Grant(http, jwt, result);
+        Clear(http);
+        return Results.Unauthorized();
     }
 
     private static RouteHandlerBuilder PublicAuth(this RouteHandlerBuilder route, string action) =>
