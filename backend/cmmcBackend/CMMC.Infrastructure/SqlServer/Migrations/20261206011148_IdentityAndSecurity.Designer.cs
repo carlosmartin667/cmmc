@@ -13,7 +13,7 @@ namespace CMMC.Infrastructure.SqlServer.Migrations;
 
 [DbContext(typeof(CmmcDbContext))]
 [Migration("20261206011148_IdentityAndSecurity")]
-partial class _20261206011148_IdentityAndSecurity
+partial class IdentityAndSecurity
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

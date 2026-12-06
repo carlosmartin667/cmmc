@@ -9,6 +9,9 @@ namespace CMMC.Infrastructure.Security;
 public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> users, SecurityDirectory directory,
     SecurityWrite securityWrite, SessionService sessions, IAuditService audit, TimeProvider clock)
 {
+    private const string AccessEvent = "Access";
+    private const string UsersModule = "Users";
+
     public async Task<Page<UserSummary>> ListAsync(Guid actor, string? search, bool? active, int offset, int limit, CancellationToken ct)
     {
         var access = await directory.RequireAsync(actor, PermissionCatalog.UsersRead, ct);
@@ -27,7 +30,7 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         var count = await rows.CountAsync(ct);
         var page = await rows.OrderBy(x => x.NormalizedUserName).ThenBy(x => x.Id).Skip(offset).Take(limit).ToArrayAsync(ct);
         var summaries = await SummarizeAsync(page, ct);
-        await audit.RecordAsync(new("Access", "Users", "List", 200), ct);
+        await audit.RecordAsync(new(AccessEvent, UsersModule, "List", 200), ct);
         return new(summaries, count, offset, limit);
     }
 
@@ -37,7 +40,7 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         await directory.DemandTargetAsync(access, target, false, ct);
         var user = await UserAsync(target, ct);
         var results = await SummarizeAsync([user], ct);
-        await audit.RecordAsync(new("Access", "Users", "Read", 200, target, target, "User"), ct);
+        await audit.RecordAsync(new(AccessEvent, UsersModule, "Read", 200, target, target, "User"), ct);
         return results[0];
     }
 
@@ -175,7 +178,7 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         await UserAsync(id, ct);
         var assigned = await db.UserPermissions.Where(x => x.UserId == id).OrderBy(x => x.PermissionCode)
             .Select(x => x.PermissionCode).ToArrayAsync(ct);
-        await audit.RecordAsync(new("Access", "Users", "PermissionsRead", 200, id), ct);
+        await audit.RecordAsync(new(AccessEvent, UsersModule, "PermissionsRead", 200, id), ct);
         return assigned;
     }
 
@@ -212,7 +215,7 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         var ids = descendants.Concat(ancestors).Select(x => x.Id).ToArray();
         var names = await db.Users.Where(x => ids.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x.FirstName + " " + x.LastName, ct);
         HierarchyNode Map(DirectoryEntry entry) => new(entry.Id, names[entry.Id], entry.ManagerId, entry.Level);
-        await audit.RecordAsync(new("Access", "Hierarchy", "Read", 200, id), ct);
+        await audit.RecordAsync(new(AccessEvent, "Hierarchy", "Read", 200, id), ct);
         return new(ancestors.Select(Map).ToArray(), descendants.Select(Map).ToArray());
     }
 
@@ -282,5 +285,5 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
     private async Task PersistAsync(CmmcUser user) => IdentityService.DemandIdentity(await users.UpdateAsync(user));
 
     private Task RecordAsync(CmmcUser user, string action, int status, AuditValues? before, AuditValues? after, CancellationToken ct) =>
-        audit.RecordAsync(new("Administration", "Users", action, status, user.Id, user.Id, "User", before, after), ct);
+        audit.RecordAsync(new("Administration", UsersModule, action, status, user.Id, user.Id, "User", before, after), ct);
 }

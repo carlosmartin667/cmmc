@@ -6,12 +6,19 @@ namespace CMMC.API.Security;
 
 internal static class AdministrationEndpoints
 {
+    private const string ResourceRoute = "/{id:guid}";
+    private const string PermissionsRoute = "/{id:guid}/permissions";
+    private const string AccessEvent = "Access";
+    private const string AuditModule = "Audit";
+    private const string RolesModule = "Roles";
+    private const string UsersModule = "Users";
+
     public static void MapCmmcAdministration(this WebApplication app)
     {
         MapUsers(app.MapGroup("/api/users").WithTags("Usuarios"));
-        MapRoles(app.MapGroup("/api/roles").WithTags("Roles"));
+        MapRoles(app.MapGroup("/api/roles").WithTags(RolesModule));
         app.MapGet("/api/permissions", () => PermissionCatalog.All)
-            .Secure("Roles", "Catalog", PermissionCatalog.RolesRead).WithTags("Roles");
+            .Secure(RolesModule, "Catalog", PermissionCatalog.RolesRead).WithTags(RolesModule);
         MapSessions(app);
         MapAudit(app.MapGroup("/api/audit").WithTags("Auditoría"));
 
@@ -30,36 +37,36 @@ internal static class AdministrationEndpoints
         users.MapGet("", (HttpContext http, UserAdministration service, CancellationToken ct,
             string? search = null, bool? active = null, int offset = 0, int limit = 25)
             => service.ListAsync(http.User.UserId(), search, active, offset, limit, ct))
-            .Secure("Users", "List", PermissionCatalog.UsersRead);
-        users.MapGet("/{id:guid}", (Guid id, HttpContext http, UserAdministration service, CancellationToken ct)
-            => service.GetAsync(http.User.UserId(), id, ct)).Secure("Users", "Read", PermissionCatalog.UsersRead);
+            .Secure(UsersModule, "List", PermissionCatalog.UsersRead);
+        users.MapGet(ResourceRoute, (Guid id, HttpContext http, UserAdministration service, CancellationToken ct)
+            => service.GetAsync(http.User.UserId(), id, ct)).Secure(UsersModule, "Read", PermissionCatalog.UsersRead);
         users.MapPost("", async (CreateUserRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
         {
             var id = await service.CreateAsync(http.User.UserId(), input, ct);
             return Results.Created($"/api/users/{id:D}", new { id });
-        }).Secure("Users", "Create", PermissionCatalog.UsersCreate);
-        users.MapPut("/{id:guid}", async (Guid id, UpdateUserRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
+        }).Secure(UsersModule, "Create", PermissionCatalog.UsersCreate);
+        users.MapPut(ResourceRoute, async (Guid id, UpdateUserRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
         {
             await service.UpdateAsync(http.User.UserId(), id, input, ct);
             return Results.NoContent();
-        }).Secure("Users", "Update", PermissionCatalog.UsersUpdate);
+        }).Secure(UsersModule, "Update", PermissionCatalog.UsersUpdate);
         users.MapPatch("/{id:guid}/status", async (Guid id, UserStatusRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
         {
             await service.SetStatusAsync(http.User.UserId(), id, input.Active, ct);
             return Results.NoContent();
-        }).Secure("Users", "Status");
+        }).Secure(UsersModule, "Status");
         users.MapPut("/{id:guid}/roles", async (Guid id, AssignRolesRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
         {
             await service.AssignRolesAsync(http.User.UserId(), id, input.RoleIds, ct);
             return Results.NoContent();
-        }).Secure("Users", "AssignRoles", PermissionCatalog.UsersAssignRoles);
-        users.MapGet("/{id:guid}/permissions", (Guid id, HttpContext http, UserAdministration service, CancellationToken ct)
-            => service.PermissionsAsync(http.User.UserId(), id, ct)).Secure("Users", "ReadPermissions", PermissionCatalog.UsersRead);
-        users.MapPut("/{id:guid}/permissions", async (Guid id, UserPermissionRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
+        }).Secure(UsersModule, "AssignRoles", PermissionCatalog.UsersAssignRoles);
+        users.MapGet(PermissionsRoute, (Guid id, HttpContext http, UserAdministration service, CancellationToken ct)
+            => service.PermissionsAsync(http.User.UserId(), id, ct)).Secure(UsersModule, "ReadPermissions", PermissionCatalog.UsersRead);
+        users.MapPut(PermissionsRoute, async (Guid id, UserPermissionRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
         {
             await service.AssignPermissionAsync(http.User.UserId(), id, input, ct);
             return Results.NoContent();
-        }).Secure("Users", "AssignPermission", PermissionCatalog.RolesAssignPermissions);
+        }).Secure(UsersModule, "AssignPermission", PermissionCatalog.RolesAssignPermissions);
         users.MapPut("/{id:guid}/manager", async (Guid id, AssignManagerRequest input, HttpContext http, UserAdministration service, CancellationToken ct) =>
         {
             await service.AssignManagerAsync(http.User.UserId(), id, input.ManagerUserId, ct);
@@ -73,45 +80,45 @@ internal static class AdministrationEndpoints
         {
             await service.ResetAsync(http.User.UserId(), id, input.Password, ct);
             return Results.NoContent();
-        }).Secure("Users", "ResetPassword", PermissionCatalog.UsersResetPassword);
+        }).Secure(UsersModule, "ResetPassword", PermissionCatalog.UsersResetPassword);
     }
 
     private static void MapRoles(RouteGroupBuilder roles)
     {
         roles.MapGet("", (HttpContext http, RoleAdministration service, CancellationToken ct, int offset = 0, int limit = 25)
-            => service.ListAsync(http.User.UserId(), offset, limit, ct)).Secure("Roles", "List", PermissionCatalog.RolesRead);
-        roles.MapGet("/{id:guid}", (Guid id, HttpContext http, RoleAdministration service, CancellationToken ct)
-            => service.GetAsync(http.User.UserId(), id, ct)).Secure("Roles", "Read", PermissionCatalog.RolesRead);
+            => service.ListAsync(http.User.UserId(), offset, limit, ct)).Secure(RolesModule, "List", PermissionCatalog.RolesRead);
+        roles.MapGet(ResourceRoute, (Guid id, HttpContext http, RoleAdministration service, CancellationToken ct)
+            => service.GetAsync(http.User.UserId(), id, ct)).Secure(RolesModule, "Read", PermissionCatalog.RolesRead);
         roles.MapGet("/{id:guid}/members", (Guid id, HttpContext http, RoleAdministration service, CancellationToken ct, int offset = 0, int limit = 25)
-            => service.MembersAsync(http.User.UserId(), id, offset, limit, ct)).Secure("Roles", "Members", PermissionCatalog.RolesRead);
+            => service.MembersAsync(http.User.UserId(), id, offset, limit, ct)).Secure(RolesModule, "Members", PermissionCatalog.RolesRead);
         roles.MapPost("", async (WriteRoleRequest input, HttpContext http, RoleAdministration service, CancellationToken ct) =>
         {
             var id = await service.CreateAsync(http.User.UserId(), input, ct);
             return Results.Created($"/api/roles/{id:D}", new { id });
-        }).Secure("Roles", "Create", PermissionCatalog.RolesCreate);
-        roles.MapPut("/{id:guid}", async (Guid id, WriteRoleRequest input, HttpContext http, RoleAdministration service, CancellationToken ct) =>
+        }).Secure(RolesModule, "Create", PermissionCatalog.RolesCreate);
+        roles.MapPut(ResourceRoute, async (Guid id, WriteRoleRequest input, HttpContext http, RoleAdministration service, CancellationToken ct) =>
         {
             await service.UpdateAsync(http.User.UserId(), id, input, ct);
             return Results.NoContent();
-        }).Secure("Roles", "Update", PermissionCatalog.RolesUpdate);
+        }).Secure(RolesModule, "Update", PermissionCatalog.RolesUpdate);
         roles.MapPatch("/{id:guid}/status", async (Guid id, UserStatusRequest input, HttpContext http, RoleAdministration service, CancellationToken ct) =>
         {
             await service.SetStatusAsync(http.User.UserId(), id, input.Active, ct);
             return Results.NoContent();
-        }).Secure("Roles", "Status");
-        roles.MapGet("/{id:guid}/permissions", (Guid id, HttpContext http, RoleAdministration service, CancellationToken ct)
-            => service.PermissionsAsync(http.User.UserId(), id, ct)).Secure("Roles", "Permissions", PermissionCatalog.RolesRead);
+        }).Secure(RolesModule, "Status");
+        roles.MapGet(PermissionsRoute, (Guid id, HttpContext http, RoleAdministration service, CancellationToken ct)
+            => service.PermissionsAsync(http.User.UserId(), id, ct)).Secure(RolesModule, "Permissions", PermissionCatalog.RolesRead);
         roles.MapGet("/{id:guid}/history", async (Guid id, HttpContext http, RoleAdministration roles, AuditReader reader, CancellationToken ct) =>
         {
             var actor = http.User.UserId();
             await roles.GetAsync(actor, id, ct);
-            return await reader.ListAsync(actor, new(null, null, "Roles", null, null, null, null, null, EntityId: id), ct);
-        }).Secure("Roles", "History", PermissionCatalog.RolesRead);
-        roles.MapPut("/{id:guid}/permissions", async (Guid id, AssignPermissionsRequest input, HttpContext http, RoleAdministration service, CancellationToken ct) =>
+            return await reader.ListAsync(actor, new(null, null, RolesModule, null, null, null, null, null, EntityId: id), ct);
+        }).Secure(RolesModule, "History", PermissionCatalog.RolesRead);
+        roles.MapPut(PermissionsRoute, async (Guid id, AssignPermissionsRequest input, HttpContext http, RoleAdministration service, CancellationToken ct) =>
         {
             await service.AssignPermissionsAsync(http.User.UserId(), id, input.Permissions, ct);
             return Results.NoContent();
-        }).Secure("Roles", "AssignPermissions", PermissionCatalog.RolesAssignPermissions);
+        }).Secure(RolesModule, "AssignPermissions", PermissionCatalog.RolesAssignPermissions);
     }
 
     private static void MapSessions(WebApplication app)
@@ -122,7 +129,7 @@ internal static class AdministrationEndpoints
             .Secure("Sessions", "List", PermissionCatalog.SessionsReadOwn);
         app.MapGet("/api/users/{id:guid}/sessions", (Guid id, HttpContext http, SessionService service, CancellationToken ct, int offset = 0, int limit = 25)
             => service.ListAsync(http.User.UserId(), http.User.SessionId(), id, offset, limit, ct)).Secure("Sessions", "UserSessions").WithTags("Sesiones");
-        sessions.MapDelete("/{id:guid}", async (Guid id, HttpContext http, SessionService service, CancellationToken ct) =>
+        sessions.MapDelete(ResourceRoute, async (Guid id, HttpContext http, SessionService service, CancellationToken ct) =>
         {
             await service.RevokeAsync(http.User.UserId(), id, ct);
             return Results.NoContent();
@@ -134,42 +141,42 @@ internal static class AdministrationEndpoints
         audit.MapGet("", async ([AsParameters] AuditFilters filter, HttpContext http, AuditReader reader, IAuditService log, CancellationToken ct) =>
         {
             var result = await reader.ListAsync(http.User.UserId(), filter.ToQuery(), ct);
-            await log.RecordAsync(new("Access", "Audit", "List", 200), ct);
+            await log.RecordAsync(new(AccessEvent, AuditModule, "List", 200), ct);
             return result;
-        }).Secure("Audit", "List");
+        }).Secure(AuditModule, "List");
         audit.MapGet("/{id:long}", async (long id, HttpContext http, AuditReader reader, IAuditService log, CancellationToken ct) =>
         {
             var row = await reader.FindAsync(http.User.UserId(), id, ct);
             if (row is null) return Results.NotFound();
-            await log.RecordAsync(new("Access", "Audit", "Read", 200, row.ActorUserId), ct);
+            await log.RecordAsync(new(AccessEvent, AuditModule, "Read", 200, row.ActorUserId), ct);
             return Results.Ok(row);
-        }).Produces<AuditEntry>().Secure("Audit", "Read");
+        }).Produces<AuditEntry>().Secure(AuditModule, "Read");
         audit.MapGet("/me", async ([AsParameters] AuditFilters filter, HttpContext http, AuditReader reader, IAuditService log, CancellationToken ct) =>
         {
             var id = http.User.UserId();
             var result = await reader.ListAsync(id, filter.ToQuery() with { UserId = id }, ct);
-            await log.RecordAsync(new("Access", "Audit", "Own", 200, id), ct);
+            await log.RecordAsync(new(AccessEvent, AuditModule, "Own", 200, id), ct);
             return result;
-        }).Secure("Audit", "Own", PermissionCatalog.AuditReadOwn);
+        }).Secure(AuditModule, "Own", PermissionCatalog.AuditReadOwn);
         audit.MapGet("/users/{id:guid}", async (Guid id, [AsParameters] AuditFilters filter, HttpContext http, AuditReader reader, IAuditService log, CancellationToken ct) =>
         {
             var result = await reader.ListAsync(http.User.UserId(), filter.ToQuery() with { UserId = id }, ct);
-            await log.RecordAsync(new("Access", "Audit", "UserHistory", 200), ct);
+            await log.RecordAsync(new(AccessEvent, AuditModule, "UserHistory", 200), ct);
             return result;
-        }).Secure("Audit", "UserHistory");
+        }).Secure(AuditModule, "UserHistory");
         audit.MapGet("/statistics", async (HttpContext http, [AsParameters] AuditFilters filter, AuditReader reader, IAuditService log, CancellationToken ct) =>
         {
             var result = await reader.StatisticsAsync(http.User.UserId(), filter.ToQuery(), ct);
-            await log.RecordAsync(new("Access", "Audit", "Statistics", 200), ct);
+            await log.RecordAsync(new(AccessEvent, AuditModule, "Statistics", 200), ct);
             return result;
-        }).Secure("Audit", "Statistics");
+        }).Secure(AuditModule, "Statistics");
         audit.MapGet("/export", async (HttpContext http, [AsParameters] AuditFilters filter, AuditReader reader, IAuditService log, CancellationToken ct) =>
         {
             var rows = await reader.ExportAsync(http.User.UserId(), filter.ToQuery(), ct);
-            await log.RecordAsync(new("Access", "Audit", "Export", 200), ct);
+            await log.RecordAsync(new(AccessEvent, AuditModule, "Export", 200), ct);
             return Results.File(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(rows, System.Text.Json.JsonSerializerOptions.Web),
                 "application/json", "cmmc-audit.json");
-        }).Secure("Audit", "Export", PermissionCatalog.AuditExport);
+        }).Secure(AuditModule, "Export", PermissionCatalog.AuditExport);
     }
 
     private static RouteHandlerBuilder Secure(this RouteHandlerBuilder route, string module, string action, string permission = RequestSecurity.ActiveAccount) =>

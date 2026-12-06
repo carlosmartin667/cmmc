@@ -38,7 +38,12 @@ public sealed class AuditService(CmmcDbContext db, IAuditContextAccessor accesso
             HttpMethod = context.Method,
             Endpoint = context.RouteTemplate,
             StatusCode = action.StatusCode,
-            Result = action.StatusCode is 401 or 403 ? "Denied" : action.StatusCode >= 400 ? "Failure" : "Success",
+            Result = action.StatusCode switch
+            {
+                401 or 403 => "Denied",
+                >= 400 => "Failure",
+                _ => "Success",
+            },
             IpAddress = context.IpAddress,
             UserAgent = context.UserAgent,
             DurationMs = context.DurationMs,
@@ -97,6 +102,12 @@ public sealed class AuditReader(CmmcDbContext db, SecurityDirectory directory)
 
     private async Task<IQueryable<AuditLog>> BuildQueryAsync(Guid actor, AuditQuery filter, bool exporting, CancellationToken cancellationToken)
     {
+        var rows = await AuthorizedRowsAsync(actor, exporting, cancellationToken);
+        return Filter(rows, filter);
+    }
+
+    private async Task<IQueryable<AuditLog>> AuthorizedRowsAsync(Guid actor, bool exporting, CancellationToken cancellationToken)
+    {
         var access = await directory.FindAsync(actor, cancellationToken);
         var all = access?.Allows(PermissionCatalog.AuditReadAll) == true;
         var own = access?.Allows(PermissionCatalog.AuditReadOwn) == true;
@@ -115,6 +126,11 @@ public sealed class AuditReader(CmmcDbContext db, SecurityDirectory directory)
                 x.Audience.Any(a => a.ViewerUserId == actor));
         }
 
+        return rows;
+    }
+
+    private static IQueryable<AuditLog> Filter(IQueryable<AuditLog> rows, AuditQuery filter)
+    {
         if (filter.UserId is Guid userId) rows = rows.Where(x => x.ActorUserId == userId);
         if (filter.EntityId is Guid entity) rows = rows.Where(x => x.EntityId == entity);
         if (!string.IsNullOrWhiteSpace(filter.Role))

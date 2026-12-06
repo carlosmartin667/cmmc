@@ -6,8 +6,34 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CMMC.Infrastructure.SqlServer.Migrations;
 
 /// <inheritdoc />
-public partial class _20261206011148_IdentityAndSecurity : Migration
+public partial class IdentityAndSecurity : Migration
 {
+    private static readonly (string Name, string Table, string[] Columns, bool Unique, string Filter)[] Indexes =
+    [
+        ("IX_AspNetRoleClaims_RoleId", "AspNetRoleClaims", ["RoleId"], false, null),
+        ("RoleNameIndex", "AspNetRoles", ["NormalizedName"], true, "[NormalizedName] IS NOT NULL"),
+        ("IX_AspNetUserClaims_UserId", "AspNetUserClaims", ["UserId"], false, null),
+        ("IX_AspNetUserLogins_UserId", "AspNetUserLogins", ["UserId"], false, null),
+        ("IX_AspNetUserRoles_RoleId", "AspNetUserRoles", ["RoleId"], false, null),
+        ("EmailIndex", "AspNetUsers", ["NormalizedEmail"], true, "[NormalizedEmail] IS NOT NULL"),
+        ("IX_AspNetUsers_CreatedByUserId", "AspNetUsers", ["CreatedByUserId"], false, null),
+        ("IX_AspNetUsers_ManagerUserId", "AspNetUsers", ["ManagerUserId"], false, null),
+        ("IX_AspNetUsers_UpdatedByUserId", "AspNetUsers", ["UpdatedByUserId"], false, null),
+        ("UserNameIndex", "AspNetUsers", ["NormalizedUserName"], true, "[NormalizedUserName] IS NOT NULL"),
+        ("IX_AuditAudiences_ViewerUserId_AuditLogId", "AuditAudiences", ["ViewerUserId", "AuditLogId"], false, null),
+        ("IX_AuditLogs_ActorUserId_CreatedAtUtc_Id", "AuditLogs", ["ActorUserId", "CreatedAtUtc", "Id"], false, null),
+        ("IX_AuditLogs_CreatedAtUtc_Id", "AuditLogs", ["CreatedAtUtc", "Id"], false, null),
+        ("IX_AuditLogs_Module_Result_CreatedAtUtc", "AuditLogs", ["Module", "Result", "CreatedAtUtc"], false, null),
+        ("IX_AuditLogs_TargetUserId", "AuditLogs", ["TargetUserId"], false, null),
+        ("IX_LoginChallenges_ExpiresAtUtc", "LoginChallenges", ["ExpiresAtUtc"], false, null),
+        ("IX_LoginChallenges_UserId", "LoginChallenges", ["UserId"], false, null),
+        ("IX_RefreshTokens_ExpiresAtUtc", "RefreshTokens", ["ExpiresAtUtc"], false, null),
+        ("IX_RefreshTokens_SessionId", "RefreshTokens", ["SessionId"], false, null),
+        ("IX_RolePermissions_PermissionCode", "RolePermissions", ["PermissionCode"], false, null),
+        ("IX_UserPermissions_PermissionCode", "UserPermissions", ["PermissionCode"], false, null),
+        ("IX_UserSessions_UserId_RevokedAtUtc_ExpiresAtUtc", "UserSessions", ["UserId", "RevokedAtUtc", "ExpiresAtUtc"], false, null),
+    ];
+
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
@@ -383,172 +409,38 @@ public partial class _20261206011148_IdentityAndSecurity : Migration
                     principalColumn: "Id");
             });
 
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetRoleClaims_RoleId",
-            table: "AspNetRoleClaims",
-            column: "RoleId");
-
-        migrationBuilder.CreateIndex(
-            name: "RoleNameIndex",
-            table: "AspNetRoles",
-            column: "NormalizedName",
-            unique: true,
-            filter: "[NormalizedName] IS NOT NULL");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetUserClaims_UserId",
-            table: "AspNetUserClaims",
-            column: "UserId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetUserLogins_UserId",
-            table: "AspNetUserLogins",
-            column: "UserId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetUserRoles_RoleId",
-            table: "AspNetUserRoles",
-            column: "RoleId");
-
-        migrationBuilder.CreateIndex(
-            name: "EmailIndex",
-            table: "AspNetUsers",
-            column: "NormalizedEmail",
-            unique: true,
-            filter: "[NormalizedEmail] IS NOT NULL");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetUsers_CreatedByUserId",
-            table: "AspNetUsers",
-            column: "CreatedByUserId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetUsers_ManagerUserId",
-            table: "AspNetUsers",
-            column: "ManagerUserId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AspNetUsers_UpdatedByUserId",
-            table: "AspNetUsers",
-            column: "UpdatedByUserId");
-
-        migrationBuilder.CreateIndex(
-            name: "UserNameIndex",
-            table: "AspNetUsers",
-            column: "NormalizedUserName",
-            unique: true,
-            filter: "[NormalizedUserName] IS NOT NULL");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AuditAudiences_ViewerUserId_AuditLogId",
-            table: "AuditAudiences",
-            columns: new[] { "ViewerUserId", "AuditLogId" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AuditLogs_ActorUserId_CreatedAtUtc_Id",
-            table: "AuditLogs",
-            columns: new[] { "ActorUserId", "CreatedAtUtc", "Id" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AuditLogs_CreatedAtUtc_Id",
-            table: "AuditLogs",
-            columns: new[] { "CreatedAtUtc", "Id" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AuditLogs_Module_Result_CreatedAtUtc",
-            table: "AuditLogs",
-            columns: new[] { "Module", "Result", "CreatedAtUtc" });
-
-        migrationBuilder.CreateIndex(
-            name: "IX_AuditLogs_TargetUserId",
-            table: "AuditLogs",
-            column: "TargetUserId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_LoginChallenges_ExpiresAtUtc",
-            table: "LoginChallenges",
-            column: "ExpiresAtUtc");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_LoginChallenges_UserId",
-            table: "LoginChallenges",
-            column: "UserId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_RefreshTokens_ExpiresAtUtc",
-            table: "RefreshTokens",
-            column: "ExpiresAtUtc");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_RefreshTokens_SessionId",
-            table: "RefreshTokens",
-            column: "SessionId");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_RolePermissions_PermissionCode",
-            table: "RolePermissions",
-            column: "PermissionCode");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_UserPermissions_PermissionCode",
-            table: "UserPermissions",
-            column: "PermissionCode");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_UserSessions_UserId_RevokedAtUtc_ExpiresAtUtc",
-            table: "UserSessions",
-            columns: new[] { "UserId", "RevokedAtUtc", "ExpiresAtUtc" });
+        foreach (var index in Indexes)
+        {
+            migrationBuilder.CreateIndex(index.Name, index.Table, index.Columns, unique: index.Unique, filter: index.Filter);
+        }
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropTable(
-            name: "AspNetRoleClaims");
+        string[] tables =
+        [
+            "AspNetRoleClaims",
+            "AspNetUserClaims",
+            "AspNetUserLogins",
+            "AspNetUserRoles",
+            "AspNetUserTokens",
+            "AuditAudiences",
+            "LoginChallenges",
+            "RefreshTokens",
+            "RolePermissions",
+            "SystemSettings",
+            "UserPermissions",
+            "AuditLogs",
+            "UserSessions",
+            "AspNetRoles",
+            "Permissions",
+            "AspNetUsers",
+        ];
 
-        migrationBuilder.DropTable(
-            name: "AspNetUserClaims");
-
-        migrationBuilder.DropTable(
-            name: "AspNetUserLogins");
-
-        migrationBuilder.DropTable(
-            name: "AspNetUserRoles");
-
-        migrationBuilder.DropTable(
-            name: "AspNetUserTokens");
-
-        migrationBuilder.DropTable(
-            name: "AuditAudiences");
-
-        migrationBuilder.DropTable(
-            name: "LoginChallenges");
-
-        migrationBuilder.DropTable(
-            name: "RefreshTokens");
-
-        migrationBuilder.DropTable(
-            name: "RolePermissions");
-
-        migrationBuilder.DropTable(
-            name: "SystemSettings");
-
-        migrationBuilder.DropTable(
-            name: "UserPermissions");
-
-        migrationBuilder.DropTable(
-            name: "AuditLogs");
-
-        migrationBuilder.DropTable(
-            name: "UserSessions");
-
-        migrationBuilder.DropTable(
-            name: "AspNetRoles");
-
-        migrationBuilder.DropTable(
-            name: "Permissions");
-
-        migrationBuilder.DropTable(
-            name: "AspNetUsers");
+        foreach (var table in tables)
+        {
+            migrationBuilder.DropTable(table);
+        }
     }
 }

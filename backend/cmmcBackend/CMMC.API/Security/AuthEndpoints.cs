@@ -10,6 +10,72 @@ internal static class AuthEndpoints
     public static void MapCmmcAuthentication(this WebApplication app)
     {
         var routes = app.MapGroup("/api/auth").WithTags("Autenticación").RequireRateLimiting("auth");
+        MapSignIn(routes);
+
+        routes.MapPost("/logout", (HttpContext http, IOptions<FrontendOptions> frontend, SessionService sessions, CancellationToken ct)
+            => LogoutAsync(http, frontend, sessions, false, ct)).ProtectedAuth("Logout", allowInitial: true);
+        routes.MapPost("/logout-all", (HttpContext http, IOptions<FrontendOptions> frontend, SessionService sessions, CancellationToken ct)
+            => LogoutAsync(http, frontend, sessions, true, ct)).ProtectedAuth("LogoutAll", allowInitial: true);
+
+        routes.MapGet("/me", async (HttpContext http, SecurityDirectory directory, IAuditService audit, CancellationToken ct) =>
+        {
+            var actor = http.User.UserId();
+            var profile = await directory.ProfileAsync(actor, ct);
+            await audit.RecordAsync(new("Access", "Authentication", "ProfileRead", 200, actor), ct);
+            return profile;
+        }).ProtectedAuth("Profile", allowInitial: true).Produces<UserProfile>();
+        routes.MapPost("/change-password", async (ChangePasswordRequest input, HttpContext http, IdentityService identity, CancellationToken ct) =>
+        {
+            await identity.ChangePasswordAsync(http.User.UserId(), input, ct);
+            Clear(http);
+            return Results.NoContent();
+        }).ProtectedAuth("PasswordChange", allowInitial: true);
+        routes.MapPost("/forgot-password", async (ForgotPasswordRequest input, IdentityMail mail, CancellationToken ct) =>
+        {
+            await mail.SendRecoveryAsync(input, ct);
+            return Results.Accepted();
+        }).PublicAuth("Recovery");
+        routes.MapPost("/reset-password", async (ResetPasswordRequest input, IdentityService identity, CancellationToken ct) =>
+        {
+            await identity.ResetPasswordAsync(input, ct);
+            return Results.NoContent();
+        }).PublicAuth("PasswordReset");
+        routes.MapPost("/confirm-email", async (ConfirmEmailRequest input, IdentityService identity, CancellationToken ct) =>
+        {
+            await identity.ConfirmEmailAsync(input, ct);
+            return Results.NoContent();
+        }).PublicAuth("ConfirmEmail");
+        routes.MapPost("/resend-confirmation", async (HttpContext http, IdentityMail mail, CancellationToken ct) =>
+        {
+            await mail.ResendConfirmationAsync(http.User.UserId(), ct);
+            return Results.Accepted();
+        }).ProtectedAuth("ResendConfirmation");
+
+        routes.MapPost("/2fa/setup", (PasswordRequest input, HttpContext http, IdentityService identity, CancellationToken ct)
+            => identity.SetupAuthenticatorAsync(http.User.UserId(), http.User.SessionId(), input.Password, ct))
+            .ProtectedAuth("TwoFactorSetup").Produces<AuthenticatorSetup>();
+        routes.MapPost("/2fa/enable", async (PasswordProof input, HttpContext http, IdentityService identity, CancellationToken ct) =>
+        {
+            var codes = await identity.EnableAuthenticatorAsync(http.User.UserId(), input, ct);
+            Clear(http);
+            return Results.Ok(codes);
+        }).ProtectedAuth("TwoFactorEnable").Produces<RecoveryCodes>();
+        routes.MapPost("/2fa/disable", async (PasswordProof input, HttpContext http, IdentityService identity, CancellationToken ct) =>
+        {
+            await identity.DisableAuthenticatorAsync(http.User.UserId(), input, ct);
+            Clear(http);
+            return Results.NoContent();
+        }).ProtectedAuth("TwoFactorDisable");
+        routes.MapPost("/2fa/recovery-codes", async (PasswordProof input, HttpContext http, IdentityService identity, CancellationToken ct) =>
+        {
+            var codes = await identity.RenewRecoveryCodesAsync(http.User.UserId(), input, ct);
+            Clear(http);
+            return Results.Ok(codes);
+        }).ProtectedAuth("RecoveryCodes").Produces<RecoveryCodes>();
+    }
+
+    private static void MapSignIn(RouteGroupBuilder routes)
+    {
         routes.MapPost("/login", async (LoginRequest input, HttpContext http, IOptions<FrontendOptions> frontend,
             IdentityService identity, JwtTokens jwt, CancellationToken ct) =>
         {
@@ -39,62 +105,6 @@ internal static class AuthEndpoints
             Clear(http);
             return Results.Unauthorized();
         }).PublicAuth("Refresh").Produces<AccessResponse>();
-
-        routes.MapPost("/logout", (HttpContext http, IOptions<FrontendOptions> frontend, SessionService sessions, CancellationToken ct)
-            => LogoutAsync(http, frontend, sessions, false, ct)).ProtectedAuth("Logout", allowInitial: true);
-        routes.MapPost("/logout-all", (HttpContext http, IOptions<FrontendOptions> frontend, SessionService sessions, CancellationToken ct)
-            => LogoutAsync(http, frontend, sessions, true, ct)).ProtectedAuth("LogoutAll", allowInitial: true);
-
-        routes.MapGet("/me", (HttpContext http, IdentityService identity, CancellationToken ct)
-            => identity.ProfileAsync(http.User.UserId(), ct)).ProtectedAuth("Profile", allowInitial: true).Produces<UserProfile>();
-        routes.MapPost("/change-password", async (ChangePasswordRequest input, HttpContext http, IdentityService identity, CancellationToken ct) =>
-        {
-            await identity.ChangePasswordAsync(http.User.UserId(), input, ct);
-            Clear(http);
-            return Results.NoContent();
-        }).ProtectedAuth("PasswordChange", allowInitial: true);
-        routes.MapPost("/forgot-password", async (ForgotPasswordRequest input, IdentityService identity, CancellationToken ct) =>
-        {
-            await identity.SendRecoveryAsync(input, ct);
-            return Results.Accepted();
-        }).PublicAuth("Recovery");
-        routes.MapPost("/reset-password", async (ResetPasswordRequest input, IdentityService identity, CancellationToken ct) =>
-        {
-            await identity.ResetPasswordAsync(input, ct);
-            return Results.NoContent();
-        }).PublicAuth("PasswordReset");
-        routes.MapPost("/confirm-email", async (ConfirmEmailRequest input, IdentityService identity, CancellationToken ct) =>
-        {
-            await identity.ConfirmEmailAsync(input, ct);
-            return Results.NoContent();
-        }).PublicAuth("ConfirmEmail");
-        routes.MapPost("/resend-confirmation", async (HttpContext http, IdentityService identity, CancellationToken ct) =>
-        {
-            await identity.ResendConfirmationAsync(http.User.UserId(), ct);
-            return Results.Accepted();
-        }).ProtectedAuth("ResendConfirmation");
-
-        routes.MapPost("/2fa/setup", (PasswordRequest input, HttpContext http, IdentityService identity, CancellationToken ct)
-            => identity.SetupAuthenticatorAsync(http.User.UserId(), http.User.SessionId(), input.Password, ct))
-            .ProtectedAuth("TwoFactorSetup").Produces<AuthenticatorSetup>();
-        routes.MapPost("/2fa/enable", async (PasswordProof input, HttpContext http, IdentityService identity, CancellationToken ct) =>
-        {
-            var codes = await identity.EnableAuthenticatorAsync(http.User.UserId(), input, ct);
-            Clear(http);
-            return Results.Ok(codes);
-        }).ProtectedAuth("TwoFactorEnable").Produces<RecoveryCodes>();
-        routes.MapPost("/2fa/disable", async (PasswordProof input, HttpContext http, IdentityService identity, CancellationToken ct) =>
-        {
-            await identity.DisableAuthenticatorAsync(http.User.UserId(), input, ct);
-            Clear(http);
-            return Results.NoContent();
-        }).ProtectedAuth("TwoFactorDisable");
-        routes.MapPost("/2fa/recovery-codes", async (PasswordProof input, HttpContext http, IdentityService identity, CancellationToken ct) =>
-        {
-            var codes = await identity.RenewRecoveryCodesAsync(http.User.UserId(), input, ct);
-            Clear(http);
-            return Results.Ok(codes);
-        }).ProtectedAuth("RecoveryCodes").Produces<RecoveryCodes>();
     }
 
     private static RouteHandlerBuilder PublicAuth(this RouteHandlerBuilder route, string action) =>

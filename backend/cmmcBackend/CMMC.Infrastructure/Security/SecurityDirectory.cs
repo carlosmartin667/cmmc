@@ -52,6 +52,15 @@ public sealed class HierarchyGraph(IEnumerable<DirectoryEntry> nodes)
 
 public sealed class SecurityDirectory(CmmcDbContext db)
 {
+    public async Task<UserProfile> ProfileAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.IsActive, cancellationToken);
+        var access = await FindAsync(id, cancellationToken);
+        if (user is null || access is null) throw new SecurityOperationException(401, "Autenticación requerida.");
+        return new(user.Id, user.UserName!, user.Email!, user.FirstName, user.LastName, user.EmailConfirmed,
+            user.TwoFactorEnabled, user.MustChangePassword, access.RoleCodes, access.MustChangePassword ? [] : access.Permissions.Order().ToArray());
+    }
+
     public async Task<AccessScope?> FindAsync(Guid id, CancellationToken cancellationToken)
     {
         var user = await db.Users.AsNoTracking().Where(x => x.Id == id && x.IsActive)

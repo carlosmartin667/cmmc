@@ -80,7 +80,7 @@ public sealed class RoleAdministration(CmmcDbContext db, RoleManager<CmmcRole> r
         role.Level = request.Level;
         IdentityService.DemandIdentity(await roles.UpdateAsync(role));
         await ValidateHierarchyAsync(ct);
-        await RecordAsync(role, "Updated", 204, previous, new(Level: role.Level, RoleCodes: [role.Name!]), ct);
+        await RecordAsync(role, "Updated", 204, previous, new(Level: role.Level, RoleCodes: [role.Name]), ct);
         await transaction.CommitAsync(ct);
     }
 

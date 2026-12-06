@@ -69,16 +69,9 @@ internal sealed class JwtTokens(IConfiguration configuration, TimeProvider clock
         previous?.Dispose();
     }
 
-    private IEnumerable<SecurityKey> Keys(string id)
-    {
-        foreach (var certificate in new[] { active, previous })
-        {
-            if (certificate is not null && string.Equals(id, certificate.Thumbprint, StringComparison.OrdinalIgnoreCase))
-            {
-                yield return SigningKey(certificate);
-            }
-        }
-    }
+    private IEnumerable<SecurityKey> Keys(string id) => new[] { active, previous }.OfType<X509Certificate2>()
+        .Where(certificate => string.Equals(id, certificate.Thumbprint, StringComparison.OrdinalIgnoreCase))
+        .Select(SigningKey);
 
     private static X509SecurityKey SigningKey(X509Certificate2 certificate) => new(certificate) { KeyId = certificate.Thumbprint };
 

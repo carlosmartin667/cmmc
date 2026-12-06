@@ -110,7 +110,7 @@ internal static class SecurityPipeline
         var correlation = accessor.Current.CorrelationId;
         using var scope = logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = correlation });
         http.Response.Headers["X-Correlation-ID"] = correlation;
-        http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        http.Response.Headers.XContentTypeOptions = "nosniff";
         http.Response.Headers["Referrer-Policy"] = "no-referrer";
         http.Response.Headers.CacheControl = "no-store";
         if (!http.Request.IsHttps)
@@ -121,8 +121,11 @@ internal static class SecurityPipeline
 
         await next(http);
         var status = http.Response.StatusCode;
-        logger.LogInformation("API {Route} returned {StatusCode} in {ElapsedMs} ms",
-            accessor.Current.RouteTemplate, status, accessor.Current.DurationMs);
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            var audit = accessor.Current;
+            logger.LogInformation("API {Route} returned {StatusCode} in {ElapsedMs} ms", audit.RouteTemplate, status, audit.DurationMs);
+        }
         if (status is 401 or 403 or 404 or 429 && http.GetEndpoint()?.Metadata.GetMetadata<SecurityEndpoint>() is { } area)
         {
             await RecordFailureAsync(http, area.Module, area.Action, status);
@@ -141,7 +144,7 @@ internal static class SecurityPipeline
         catch (Exception error)
         {
             var logger = http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("CMMC.Audit");
-            logger.LogError("Audit failure for {Module}.{Action}. {ErrorType}", module, action, error.GetType().Name);
+            logger.LogError(error, "Audit failure for {Module}.{Action}", module, action);
         }
     }
 
@@ -164,15 +167,15 @@ internal sealed record SecurityEndpoint(string Module, string Action);
 
 internal sealed class SecurityExceptionHandler : IExceptionHandler
 {
-    public async ValueTask<bool> TryHandleAsync(HttpContext http, Exception exception, CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
         if (exception is not SecurityOperationException security) return false;
-        if (http.GetEndpoint()?.Metadata.GetMetadata<SecurityEndpoint>() is { } area)
+        if (httpContext.GetEndpoint()?.Metadata.GetMetadata<SecurityEndpoint>() is { } area)
         {
-            await SecurityPipeline.RecordFailureAsync(http, area.Module, area.Action, security.Status);
+            await SecurityPipeline.RecordFailureAsync(httpContext, area.Module, area.Action, security.Status);
         }
 
-        await Results.Problem(statusCode: security.Status, title: security.Message).ExecuteAsync(http);
+        await Results.Problem(statusCode: security.Status, title: security.Message).ExecuteAsync(httpContext);
         return true;
     }
 }

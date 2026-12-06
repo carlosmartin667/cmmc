@@ -25,6 +25,9 @@ public sealed record SessionGrant(Guid UserId, Guid SessionId, string RefreshTok
 public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite, IAuditService audit,
     IAuditContextAccessor context, SecurityDirectory directory, TimeProvider clock, IOptions<SessionOptions> options)
 {
+    private const string SessionEvent = "Session";
+    private const string SessionsModule = "Sessions";
+
     private SessionOptions Settings => options.Value;
 
     public async Task<SessionGrant> OpenAsync(CmmcUser user, bool remember, CancellationToken cancellationToken)
@@ -44,7 +47,7 @@ public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite
         db.UserSessions.Add(session);
         var grant = Rotate(session);
         context.EstablishActor(user.Id, session.Id);
-        await audit.RecordAsync(new("Session", "Sessions", "Created", 200, user.Id, session.Id, "Session"), cancellationToken);
+        await audit.RecordAsync(new(SessionEvent, SessionsModule, "Created", 200, user.Id, session.Id, SessionEvent), cancellationToken);
         return grant;
     }
 
@@ -60,7 +63,7 @@ public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite
         if (token.UsedAtUtc is not null)
         {
             session.RevokedAtUtc ??= now;
-            await audit.RecordAsync(new("Security", "Sessions", "RefreshReuse", 401, session.UserId, session.Id, "Session"), cancellationToken);
+            await audit.RecordAsync(new("Security", SessionsModule, "RefreshReuse", 401, session.UserId, session.Id, SessionEvent), cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return null;
         }
@@ -70,7 +73,7 @@ public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite
         session.LastSeenAtUtc = now;
         var grant = Rotate(session);
         context.EstablishActor(session.UserId, session.Id);
-        await audit.RecordAsync(new("Session", "Sessions", "Refreshed", 200, session.UserId, session.Id, "Session"), cancellationToken);
+        await audit.RecordAsync(new(SessionEvent, SessionsModule, "Refreshed", 200, session.UserId, session.Id, SessionEvent), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return grant;
     }
@@ -127,7 +130,7 @@ public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite
                 .ExecuteUpdateAsync(change => change.SetProperty(x => x.RevokedAtUtc, now), cancellationToken);
         }
 
-        await audit.RecordAsync(new("Session", "Authentication", all ? "LogoutAll" : "Logout", 204, user, current, "Session"), cancellationToken);
+        await audit.RecordAsync(new(SessionEvent, "Authentication", all ? "LogoutAll" : "Logout", 204, user, current, SessionEvent), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -144,7 +147,7 @@ public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite
         var result = await rows.OrderByDescending(x => x.LastSeenAtUtc).ThenBy(x => x.Id).Skip(offset).Take(limit)
             .Select(x => new SessionSummary(x.Id, x.UserId, x.CreatedAtUtc, x.LastSeenAtUtc, x.ExpiresAtUtc, x.Remembered, x.Id == current))
             .ToArrayAsync(cancellationToken);
-        await audit.RecordAsync(new("Access", "Sessions", "Read", 200, scope), cancellationToken);
+        await audit.RecordAsync(new("Access", SessionsModule, "Read", 200, scope), cancellationToken);
         return new(result, count, offset, limit);
     }
 
@@ -155,7 +158,7 @@ public sealed class SessionService(CmmcDbContext db, SecurityWrite securityWrite
             ?? throw new SecurityOperationException(404, "Sesión no disponible.");
         await ScopeAsync(actor, session.UserId, true, cancellationToken);
         session.RevokedAtUtc ??= clock.GetUtcNow();
-        await audit.RecordAsync(new("Session", "Sessions", "Revoked", 204, session.UserId, session.Id, "Session"), cancellationToken);
+        await audit.RecordAsync(new(SessionEvent, SessionsModule, "Revoked", 204, session.UserId, session.Id, SessionEvent), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 

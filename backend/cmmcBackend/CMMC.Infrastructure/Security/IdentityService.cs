@@ -8,8 +8,10 @@ namespace CMMC.Infrastructure.Security;
 public sealed record LoginOutcome(SessionGrant? Session, string? Challenge);
 
 public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> users, SessionService sessions,
-    SecurityWrite securityWrite, SecurityDirectory directory, IAuditService audit, IdentityMail mail, PasswordTiming timing, TimeProvider clock)
+    SecurityWrite securityWrite, IAuditService audit, PasswordTiming timing, TimeProvider clock)
 {
+    private const string Authentication = "Authentication";
+
     public async Task<LoginOutcome> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
@@ -83,15 +85,6 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         return grant;
     }
 
-    public async Task<UserProfile> ProfileAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var user = await UserAsync(id);
-        var access = await directory.FindAsync(id, cancellationToken) ?? throw new SecurityOperationException(401, "Autenticación requerida.");
-        await audit.RecordAsync(new("Access", "Authentication", "ProfileRead", 200, id), cancellationToken);
-        return new(user.Id, user.UserName!, user.Email!, user.FirstName, user.LastName, user.EmailConfirmed,
-            user.TwoFactorEnabled, user.MustChangePassword, access.RoleCodes, access.MustChangePassword ? [] : access.Permissions.Order().ToArray());
-    }
-
     public async Task ChangePasswordAsync(Guid id, ChangePasswordRequest request, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
@@ -100,25 +93,6 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         user.MustChangePassword = false;
         await SecretChangedAsync(user, "PasswordChanged", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-    }
-
-    public async Task SendRecoveryAsync(ForgotPasswordRequest request, CancellationToken cancellationToken)
-    {
-        var user = await users.FindByEmailAsync(request.Email.Trim());
-        var delivered = user is { IsActive: true, EmailConfirmed: true } &&
-            await mail.SendAsync(user, true, await users.GeneratePasswordResetTokenAsync(user), cancellationToken);
-        await audit.RecordAsync(new("Authentication", "Authentication", delivered ? "RecoverySent" : "RecoveryRequested", 202), cancellationToken);
-    }
-
-    public async Task ResendConfirmationAsync(Guid id, CancellationToken cancellationToken)
-    {
-        var user = await UserAsync(id);
-        if (!user.EmailConfirmed && !await mail.SendAsync(user, false, await users.GenerateEmailConfirmationTokenAsync(user), cancellationToken))
-        {
-            throw new SecurityOperationException(503, "El servicio de correo no está disponible.");
-        }
-
-        await audit.RecordAsync(new("Authentication", "Authentication", "ConfirmationRequested", 202, id), cancellationToken);
     }
 
     public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken)
@@ -136,14 +110,14 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
         var user = await UserAsync(request.UserId, 400);
         DemandIdentity(await users.ConfirmEmailAsync(user, request.Token));
-        await audit.RecordAsync(new("Authentication", "Authentication", "EmailConfirmed", 204, user.Id), cancellationToken);
+        await audit.RecordAsync(new(Authentication, Authentication, "EmailConfirmed", 204, user.Id), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task<AuthenticatorSetup> SetupAuthenticatorAsync(Guid id, Guid sessionId, string password, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
-        var user = await ProveAsync(id, password, cancellationToken);
+        var user = await ProveAsync(id, password);
         if (user.TwoFactorEnabled) throw new SecurityOperationException(409, "El segundo factor ya está activo.");
         var key = await users.GetAuthenticatorKeyAsync(user);
         if (key is null)
@@ -153,7 +127,7 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
             await sessions.KeepEnrollmentSessionAsync(user, sessionId, cancellationToken);
         }
 
-        await audit.RecordAsync(new("Authentication", "Authentication", "TwoFactorSetup", 200, id), cancellationToken);
+        await audit.RecordAsync(new(Authentication, Authentication, "TwoFactorSetup", 200, id), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return new(key, $"otpauth://totp/CMMC:{Uri.EscapeDataString(user.UserName!)}?secret={Uri.EscapeDataString(key)}&issuer=CMMC&digits=6");
     }
@@ -161,7 +135,7 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
     public async Task<RecoveryCodes> EnableAuthenticatorAsync(Guid id, PasswordProof proof, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
-        var user = await ProveAsync(id, proof.Password, cancellationToken);
+        var user = await ProveAsync(id, proof.Password);
         if (user.TwoFactorEnabled || !await VerifyAuthenticatorAsync(user, proof.Code))
         {
             throw new SecurityOperationException(400, "Código de verificación inválido.");
@@ -177,7 +151,7 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
     public async Task DisableAuthenticatorAsync(Guid id, PasswordProof proof, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
-        var user = await ProveFactorAsync(id, proof, cancellationToken);
+        var user = await ProveFactorAsync(id, proof);
         DemandIdentity(await users.SetTwoFactorEnabledAsync(user, false));
         DemandIdentity(await users.ResetAuthenticatorKeyAsync(user));
         await users.GenerateNewTwoFactorRecoveryCodesAsync(user, 0);
@@ -188,7 +162,7 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
     public async Task<RecoveryCodes> RenewRecoveryCodesAsync(Guid id, PasswordProof proof, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
-        var user = await ProveFactorAsync(id, proof, cancellationToken);
+        var user = await ProveFactorAsync(id, proof);
         var codes = await GenerateCodesAsync(user);
         await SecretChangedAsync(user, "RecoveryCodesRenewed", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -206,7 +180,7 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         user.LastLoginAtUtc = clock.GetUtcNow();
         DemandIdentity(await users.UpdateAsync(user));
         var grant = await sessions.OpenAsync(user, remember, cancellationToken);
-        await audit.RecordAsync(new("Authentication", "Authentication", "Login", 200, user.Id), cancellationToken);
+        await audit.RecordAsync(new(Authentication, Authentication, "Login", 200, user.Id), cancellationToken);
         return grant;
     }
 
@@ -217,16 +191,16 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         if (await users.IsLockedOutAsync(user))
         {
             await sessions.RevokeAllForUserAsync(user.Id, cancellationToken);
-            await audit.RecordAsync(new("Security", "Authentication", "AccountLocked", 423, user.Id), cancellationToken);
+            await audit.RecordAsync(new("Security", Authentication, "AccountLocked", 423, user.Id), cancellationToken);
         }
     }
 
     private Task RejectAsync(string action, CancellationToken cancellationToken) =>
-        audit.RecordAsync(new("Authentication", "Authentication", action, 401), cancellationToken);
+        audit.RecordAsync(new(Authentication, Authentication, action, 401), cancellationToken);
 
-    private async Task<CmmcUser> ProveFactorAsync(Guid id, PasswordProof proof, CancellationToken cancellationToken)
+    private async Task<CmmcUser> ProveFactorAsync(Guid id, PasswordProof proof)
     {
-        var user = await ProveAsync(id, proof.Password, cancellationToken);
+        var user = await ProveAsync(id, proof.Password);
         if (!user.TwoFactorEnabled || !await VerifyAuthenticatorAsync(user, proof.Code))
         {
             throw new SecurityOperationException(400, "Código de verificación inválido.");
@@ -235,7 +209,7 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         return user;
     }
 
-    private async Task<CmmcUser> ProveAsync(Guid id, string password, CancellationToken cancellationToken)
+    private async Task<CmmcUser> ProveAsync(Guid id, string password)
     {
         var user = await UserAsync(id);
         if (user.MustChangePassword || !await users.CheckPasswordAsync(user, password))
@@ -262,6 +236,6 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         user.UpdatedAtUtc = clock.GetUtcNow();
         DemandIdentity(await users.UpdateSecurityStampAsync(user));
         await sessions.RevokeAllForUserAsync(user.Id, cancellationToken);
-        await audit.RecordAsync(new("Authentication", "Authentication", action, 204, user.Id), cancellationToken);
+        await audit.RecordAsync(new(Authentication, Authentication, action, 204, user.Id), cancellationToken);
     }
 }
