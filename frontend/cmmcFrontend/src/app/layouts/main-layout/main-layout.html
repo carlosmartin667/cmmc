@@ -13,10 +13,14 @@
           ariaCurrentWhenActive="page" aria-label="Panel de control" title="Panel de control" (click)="navigateFromMenu()">
           <app-icon name="home" /><span>Panel de control</span>
         </a>
-        <a routerLink="/estado" routerLinkActive="current" ariaCurrentWhenActive="page"
-          aria-label="Estado del sistema" title="Estado del sistema" (click)="navigateFromMenu()">
-          <app-icon name="activity" /><span>Estado del sistema</span>
-        </a>
+        @for (link of links; track link.path) {
+          @if (canSee(link)) {
+            <a [routerLink]="link.path" routerLinkActive="current" ariaCurrentWhenActive="page"
+              [attr.aria-label]="link.name" [title]="link.name" (click)="navigateFromMenu()">
+              <app-icon [name]="link.icon" /><span>{{ link.name }}</span>
+            </a>
+          }
+        }
       </nav>
     </div>
 
@@ -44,6 +48,9 @@
       </div>
 
       <div class="header-actions">
+        @if (auth.profile()) {
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="logout()">Cerrar sesión</button>
+        }
         <details class="header-dropdown">
           <summary class="btn btn-icon btn-ghost-secondary" aria-label="Tema visual" title="Tema visual">
             <app-icon [name]="appearance.dark() ? 'moon' : 'sun'" />
@@ -76,6 +83,9 @@
     </header>
 
     <main #mainContent id="contenido" tabindex="-1" class="workspace-main">
+      @if (logoutFailure()) {
+        <p class="alert alert-danger" role="alert">No se pudo cerrar la sesión. Volvé a intentarlo.</p>
+      }
       <nav aria-label="Ruta de navegación">
         <ol class="workspace-breadcrumb">
           <li><a routerLink="/">Inicio</a></li>

@@ -1,7 +1,12 @@
 @use 'bootstrap/root' as tabler-bootstrap-root;
 @use 'bootstrap/reboot' as tabler-bootstrap-reboot;
 @use 'bootstrap/type' as tabler-bootstrap-type;
+@use 'bootstrap/grid' as tabler-bootstrap-grid;
+@use 'bootstrap/forms/labels' as tabler-bootstrap-form-labels;
+@use 'bootstrap/forms/form-control' as tabler-bootstrap-form-control;
+@use 'bootstrap/forms/form-select' as tabler-bootstrap-form-select;
 @use 'bootstrap/forms/form-check' as tabler-bootstrap-form-check;
+@use 'bootstrap/forms/input-group' as tabler-bootstrap-input-group;
 @use 'bootstrap/buttons' as tabler-bootstrap-buttons;
 @use 'bootstrap/card' as tabler-bootstrap-card;
 @use 'bootstrap/tables' as tabler-bootstrap-tables;
@@ -76,6 +81,25 @@ body {
 .mt-4 {
   margin-top: 1.5rem;
 }
+
+.d-flex { display: flex; }
+.flex-wrap { flex-wrap: wrap; }
+.align-items-center { align-items: center; }
+.align-self-end { align-self: end; }
+.justify-content-between { justify-content: space-between; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 1rem; }
+.mt-3 { margin-top: 1rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 1rem; }
+.mb-4 { margin-bottom: 1.5rem; }
+.my-3 { margin-block: 1rem; }
+.me-2 { margin-inline-end: 0.5rem; }
+.p-0 { padding: 0; }
+.py-4 { padding-block: 1.5rem; }
+.ps-4 { padding-inline-start: 1.5rem; }
+.w-100 { width: 100%; }
+.border-top { border-top: 1px solid var(--tblr-border-color); }
 
 .visually-hidden {
   position: absolute;

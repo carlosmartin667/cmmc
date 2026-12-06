@@ -1,0 +1,85 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="mb-0">Usuarios</h1>
+  @if (permissions.allows('Users.Create')) { <button class="btn btn-primary" type="button" (click)="open(null)">Nuevo usuario</button> }
+</div>
+@if (feedback.error()) { <p class="alert alert-danger" role="alert">{{ feedback.error() }}</p> }
+<section class="card mb-3">
+  <form class="card-body row g-2" (ngSubmit)="load()">
+    <div class="col-sm"><label class="form-label" for="user-search">Buscar</label><input id="user-search" class="form-control" name="search" [(ngModel)]="search" maxlength="100"></div>
+    <div class="col-sm-4"><label class="form-label" for="user-status">Estado</label><select id="user-status" class="form-select" name="status" [(ngModel)]="status"><option value="">Todos</option><option value="true">Activos</option><option value="false">Desactivados</option></select></div>
+    <div class="col-sm-auto align-self-end"><button class="btn" type="submit">Aplicar filtros</button></div>
+  </form>
+  @if (page(); as result) {
+    <div class="table-responsive"><table class="table card-table align-middle">
+      <thead><tr><th scope="col">Usuario</th><th scope="col">Roles</th><th scope="col">Responsable</th><th scope="col">Estado</th><th scope="col">Último acceso</th></tr></thead>
+      <tbody>
+        @for (user of result.items; track user.id) {
+          <tr><td><button type="button" class="btn btn-link p-0" (click)="open(user)">{{ user.firstName }} {{ user.lastName }}</button><div class="text-secondary">{{ user.userName }}</div></td>
+            <td>{{ user.roles.join(', ') || 'Sin roles' }}</td><td>{{ user.managerUserId || '—' }}</td><td>{{ user.active ? 'Activo' : 'Desactivado' }}</td><td>{{ (user.lastLoginAtUtc | date: 'medium') || '—' }}</td></tr>
+        } @empty { <tr><td colspan="5">No hay usuarios para estos filtros.</td></tr> }
+      </tbody>
+    </table></div>
+    <div class="card-footer d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm" [disabled]="result.offset === 0" (click)="load(result.offset - result.limit)">Anterior</button>
+      <button type="button" class="btn btn-sm" [disabled]="result.offset + result.limit >= result.total" (click)="load(result.offset + result.limit)">Siguiente</button>
+      <span class="text-secondary">{{ result.total }} usuarios</span>
+    </div>
+  }
+</section>
+@if (creating() || selected(); as entry) {
+  <section class="card"><div class="card-body">
+    <h2 class="h3">{{ creating() ? 'Nuevo usuario' : 'Detalle de usuario' }}</h2>
+    <form class="row g-3" (ngSubmit)="save()" #userForm="ngForm">
+      @if (creating()) {
+        <div class="col-md-6"><label class="form-label" for="new-user">Usuario</label><input class="form-control" id="new-user" name="newUser" [(ngModel)]="edit.userName" required maxlength="64"></div>
+      }
+      <div class="col-md-6"><label class="form-label" for="new-email">Correo</label><input class="form-control" id="new-email" name="newEmail" type="email" [(ngModel)]="edit.email" required maxlength="256"></div>
+      <div class="col-md-6"><label class="form-label" for="first">Nombre</label><input class="form-control" id="first" name="first" [(ngModel)]="edit.firstName" required maxlength="80"></div>
+      <div class="col-md-6"><label class="form-label" for="last">Apellido</label><input class="form-control" id="last" name="last" [(ngModel)]="edit.lastName" required maxlength="80"></div>
+      @if (creating()) {
+        <div class="col-md-6"><label class="form-label" for="manager-id">ID del responsable</label><input class="form-control" id="manager-id" name="managerId" [(ngModel)]="edit.managerUserId" required maxlength="36"></div>
+        <div class="col-md-6"><label class="form-label" for="initial-pass">Contraseña temporal</label><input class="form-control" id="initial-pass" name="initialPass" type="password" [(ngModel)]="edit.password" required minlength="12" maxlength="256" autocomplete="new-password"></div>
+      }
+      @if (creating() || (permissions.allows('Users.Update') && selected()?.id !== auth.profile()?.id)) {
+        <div class="col-12"><button type="submit" class="btn btn-primary" [disabled]="feedback.busy() || userForm.invalid">Guardar</button></div>
+      }
+    </form>
+    @if (selected(); as user) {
+      <p class="text-secondary mt-3">ID <code>{{ user.id }}</code></p>
+      @if (auth.profile()?.id !== user.id) {
+        <div class="d-flex flex-wrap gap-2 my-3">
+          @if (permissions.allows(user.active ? 'Users.Deactivate' : 'Users.Activate')) { <button class="btn btn-outline-primary" type="button" (click)="mutate('PATCH', '/' + user.id + '/status', { active: !user.active })">{{ user.active ? 'Desactivar' : 'Activar' }}</button> }
+          @if (permissions.any(['Sessions.ReadHierarchy', 'Sessions.ReadAll'])) { <button class="btn" type="button" (click)="sessionsFor(user)">Sesiones</button> }
+          @if (permissions.any(['Audit.ReadHierarchy', 'Audit.ReadAll'])) { <button class="btn" type="button" (click)="activity(user)">Actividad</button> }
+        </div>
+        @if (permissions.allows('Users.ManageHierarchy')) {
+          <div class="mb-3"><label class="form-label" for="change-manager">ID del nuevo responsable</label><div class="input-group"><input id="change-manager" class="form-control" [(ngModel)]="edit.managerUserId" maxlength="36"><button type="button" class="btn" [disabled]="!edit.managerUserId" (click)="mutate('PUT', '/' + user.id + '/manager', { managerUserId: edit.managerUserId })">Reasignar</button></div></div>
+        }
+        @if (permissions.allows('Users.AssignRoles')) {
+          <fieldset class="mb-3"><legend class="h4">Roles</legend>
+            @for (role of roles(); track role.id) {
+              @if (role.active) { <label class="form-check"><input class="form-check-input" type="checkbox" [checked]="selectedRoles().includes(role.id)" (change)="toggleRole(role.id, $any($event.target).checked)"><span class="form-check-label">{{ role.displayName }}</span></label> }
+            }
+            <button class="btn btn-sm mt-2" type="button" (click)="mutate('PUT', '/' + user.id + '/roles', { roleIds: selectedRoles() })">Guardar roles</button>
+          </fieldset>
+        }
+        @if (permissions.allows('Roles.AssignPermissions')) {
+          <div class="mb-3"><label class="form-label" for="individual-permission">Permiso individual</label>
+            <p class="text-secondary">{{ userPermissions().join(', ') || 'Sin permisos individuales' }}</p>
+            <div class="input-group"><select id="individual-permission" class="form-select" [(ngModel)]="permission"><option value="">Seleccionar</option>@for (code of catalog(); track code) { @if (permissions.allows(code)) { <option [value]="code">{{ code }}</option> } }</select>
+              <button class="btn" type="button" [disabled]="!permission" (click)="mutate('PUT', '/' + user.id + '/permissions', { permission, granted: !userPermissions().includes(permission) })">{{ userPermissions().includes(permission) ? 'Revocar' : 'Conceder' }}</button></div>
+          </div>
+        }
+        @if (permissions.allows('Users.ResetPassword')) {
+          <div class="mb-3"><label class="form-label" for="reset-pass">Contraseña temporal nueva</label><div class="input-group"><input id="reset-pass" class="form-control" type="password" [(ngModel)]="edit.password" maxlength="256" autocomplete="new-password"><button type="button" class="btn btn-outline-danger" [disabled]="edit.password.length < 12" (click)="mutate('POST', '/' + user.id + '/reset-password', { password: edit.password })">Restablecer</button></div></div>
+        }
+      }
+      @if (userSessions(); as items) {
+        <h3 class="h4">Sesiones activas</h3><ul>@for (item of items; track item.id) { <li>{{ item.lastSeen | date: 'medium' }} @if (permissions.any(['Sessions.RevokeHierarchy', 'Sessions.RevokeAll'])) { <button class="btn btn-sm" type="button" (click)="revoke(user, item)">Revocar</button> }</li> } @empty { <li>Sin sesiones activas.</li> }</ul>
+      }
+      @if (userActivity(); as events) {
+        <h3 class="h4">Actividad reciente</h3><ul>@for (event of events; track event.id) { <li>{{ event.createdAtUtc | date: 'short' }} · {{ event.module }} · {{ event.action }}</li> } @empty { <li>Sin actividad visible.</li> }</ul>
+      }
+    }
+  </div></section>
+}

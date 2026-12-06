@@ -1,0 +1,84 @@
+@if (feedback.error()) { <p class="alert alert-danger" role="alert">{{ feedback.error() }}</p> }
+@if (feedback.notice()) { <p class="alert alert-success" role="status">{{ feedback.notice() }}</p> }
+@switch (section) {
+  @case ('profile') {
+    <h1>Mi perfil</h1>
+    @if (auth.profile(); as profile) {
+      <section class="card"><div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-4">Nombre</dt><dd class="col-8">{{ profile.firstName }} {{ profile.lastName }}</dd>
+          <dt class="col-4">Usuario</dt><dd class="col-8">{{ profile.userName }}</dd>
+          <dt class="col-4">Correo</dt><dd class="col-8">{{ profile.email }}</dd>
+          <dt class="col-4">Roles</dt><dd class="col-8">{{ profile.roles.join(', ') }}</dd>
+        </dl>
+        @if (!profile.emailConfirmed) {
+          <button class="btn btn-outline-primary" type="button" (click)="resend()" [disabled]="feedback.busy()">Solicitar confirmación de correo</button>
+        }
+      </div></section>
+    }
+  }
+  @case ('security') {
+    <h1>Mi seguridad</h1>
+    <section class="card"><div class="card-body">
+      @if (auth.profile(); as profile) {
+        <a class="btn btn-outline-primary mb-4" routerLink="/cambiar-clave">Cambiar contraseña</a>
+        <h2 class="h3">Autenticación de doble factor</h2>
+        <label for="factor-password" class="form-label">Contraseña actual</label>
+        <input id="factor-password" class="form-control mb-3" type="password" [(ngModel)]="password" autocomplete="current-password" maxlength="256">
+        @if (!profile.twoFactorEnabled && !key()) {
+          <button class="btn btn-primary" type="button" (click)="startTotp()" [disabled]="!password || feedback.busy()">Configurar autenticador</button>
+        } @else {
+          @if (key()) { <p>Ingresá esta clave en tu aplicación de autenticación. <code>{{ key() }}</code></p> }
+          <label for="factor-code" class="form-label">Código del autenticador</label>
+          <input id="factor-code" class="form-control mb-3" [(ngModel)]="code" inputmode="numeric" autocomplete="one-time-code" maxlength="32">
+          @if (profile.twoFactorEnabled) {
+            <button class="btn btn-outline-danger me-2" type="button" (click)="factor('disable')" [disabled]="!code || !password || feedback.busy()">Desactivar</button>
+            <button class="btn btn-outline-primary" type="button" (click)="factor('recovery-codes')" [disabled]="!code || !password || feedback.busy()">Renovar códigos</button>
+          } @else {
+            <button class="btn btn-primary" type="button" (click)="factor('enable')" [disabled]="!code || !password || feedback.busy()">Activar</button>
+          }
+        }
+      } @else {
+        @if (codes().length) {
+          <h2 class="h3">Códigos de recuperación</h2>
+          <ul class="list-unstyled">@for (item of codes(); track item) { <li><code>{{ item }}</code></li> }</ul>
+        }
+        <a class="btn btn-primary" routerLink="/ingresar">Volver a ingresar</a>
+      }
+    </div></section>
+  }
+  @case ('sessions') {
+    <h1>Mis sesiones</h1>
+    <section class="card">
+      <div class="card-body">
+        <button class="btn btn-outline-danger" type="button" (click)="logout(true)" [disabled]="feedback.busy()">Cerrar todas mis sesiones</button>
+      </div>
+      @if (items(); as page) {
+        <div class="table-responsive"><table class="table card-table align-middle">
+          <thead><tr><th scope="col">Sesión</th><th scope="col">Última actividad</th><th scope="col">Expira</th><th scope="col">Acciones</th></tr></thead>
+          <tbody>
+            @for (item of page.items; track item.id) {
+              <tr>
+                <td>{{ item.current ? 'Actual' : 'Otro dispositivo' }}</td>
+                <td>{{ item.lastSeen | date: 'medium' }}</td><td>{{ item.expires | date: 'medium' }}</td>
+                <td>@if (permission.allows('Sessions.RevokeOwn')) { <button class="btn btn-sm btn-outline-danger" type="button" (click)="revoke(item)">Revocar</button> }</td>
+              </tr>
+            } @empty { <tr><td colspan="4">No hay sesiones activas.</td></tr> }
+          </tbody>
+        </table></div>
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-sm" type="button" [disabled]="page.offset === 0" (click)="loadSessions(page.offset - page.limit)">Anterior</button>
+          <button class="btn btn-sm" type="button" [disabled]="page.offset + page.limit >= page.total" (click)="loadSessions(page.offset + page.limit)">Siguiente</button>
+        </div>
+      }
+    </section>
+  }
+  @case ('settings') {
+    <h1>Configuración</h1>
+    <section class="card"><form class="card-body" (ngSubmit)="settings()">
+      <label for="organization" class="form-label">Nombre de la organización</label>
+      <input class="form-control mb-3" id="organization" name="organization" [(ngModel)]="organization" required maxlength="80" [readonly]="!permission.allows('Settings.Manage')">
+      @if (permission.allows('Settings.Manage')) { <button type="submit" class="btn btn-primary" [disabled]="!organization.trim() || feedback.busy()">Guardar</button> }
+    </form></section>
+  }
+}

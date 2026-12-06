@@ -1,0 +1,49 @@
+<main class="account-page">
+  <div class="account-shell">
+    <a class="account-brand" routerLink="/ingresar"><span class="icon-tile"><app-icon name="stack-2" /></span>CMMC</a>
+    <section class="card card-md" aria-labelledby="account-title">
+      <div class="card-body">
+        <h1 id="account-title" class="h2 text-center mb-4">{{ title() }}</h1>
+        @if (feedback()) {
+          <p class="alert" [class.alert-danger]="error()" [class.alert-success]="!error()" role="status">{{ feedback() }}</p>
+        }
+        @if (mode === 'invalid' || mode === 'expired') {
+          <p>{{ mode === 'invalid' ? 'Tu cuenta no tiene acceso a esta sección.' : 'Ingresá nuevamente para continuar.' }}</p>
+          <a class="btn btn-primary w-100" [routerLink]="mode === 'invalid' ? '/' : '/ingresar'">Continuar</a>
+        } @else {
+          <form (ngSubmit)="submit()" #accountForm="ngForm">
+            @if (mode === 'login') {
+              <label class="form-label" for="login">Usuario o correo</label>
+              <input class="form-control mb-3" id="login" name="login" [(ngModel)]="login" required maxlength="256" autocomplete="username">
+            }
+            @if (mode === 'forgot') {
+              <label class="form-label" for="email">Correo electrónico</label>
+              <input class="form-control mb-3" id="email" type="email" name="email" [(ngModel)]="email" required maxlength="256" autocomplete="email">
+            }
+            @if (mode === 'change') {
+              <label class="form-label" for="current-password">Contraseña actual</label>
+              <input class="form-control mb-3" id="current-password" name="currentPassword" type="password" [(ngModel)]="currentPassword" required maxlength="256" autocomplete="current-password">
+            }
+            @if (mode === 'login' || mode === 'change' || mode === 'reset') {
+              <label class="form-label" for="password">{{ mode === 'login' ? 'Contraseña' : 'Contraseña nueva' }}</label>
+              <input class="form-control mb-3" id="password" name="password" type="password" [(ngModel)]="password" required [minlength]="mode === 'login' ? 1 : 12" maxlength="256" [attr.autocomplete]="mode === 'login' ? 'current-password' : 'new-password'">
+            }
+            @if (mode === 'verify') {
+              <label class="form-label" for="code">Código</label>
+              <input class="form-control mb-3" id="code" name="code" [(ngModel)]="code" required maxlength="64" autocomplete="one-time-code">
+              <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="recovery" [(ngModel)]="recovery"><span class="form-check-label">Usar código de recuperación</span></label>
+            }
+            @if (mode === 'login') {
+              <label class="form-check mb-3"><input type="checkbox" class="form-check-input" name="remember" [(ngModel)]="remember"><span class="form-check-label">Recordar sesión</span></label>
+            }
+            <button class="btn btn-primary w-100" type="submit" [disabled]="busy() || accountForm.invalid">{{ mode === 'login' ? 'Ingresar' : 'Confirmar' }}</button>
+          </form>
+        }
+      </div>
+    </section>
+    <div class="text-center mt-3">
+      @if (mode === 'login') { <a routerLink="/recuperar">Olvidé mi contraseña</a> }
+      @else { <a routerLink="/ingresar">Volver al inicio de sesión</a> }
+    </div>
+  </div>
+</main>

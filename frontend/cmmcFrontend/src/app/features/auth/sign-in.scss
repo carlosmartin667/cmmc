@@ -1,0 +1,42 @@
+.account-page {
+  display: grid;
+  min-height: 100svh;
+  padding: 1.5rem 1rem;
+  place-items: center;
+  background: var(--tblr-body-bg);
+}
+
+.account-shell {
+  width: min(100%, 26rem);
+}
+
+.account-brand {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto 1.4rem;
+  color: var(--tblr-body-color);
+  font-size: 1.3rem;
+  font-weight: 720;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+}
+
+.card {
+  border-radius: 0.85rem;
+  box-shadow: var(--cmmc-shadow);
+}
+
+.card-body {
+  padding: clamp(1.3rem, 4vw, 2rem);
+}
+
+h1 {
+  letter-spacing: -0.035em;
+}
+
+input:not([type='checkbox']),
+button[type='submit'] {
+  min-height: 2.65rem;
+}

@@ -40,7 +40,7 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": ["localhost"]
             },
             "ssr": {
               "entry": "src/server.ts"
@@ -88,8 +88,7 @@
               "buildTarget": "cmmcFrontend:build:production"
             },
             "development": {
-              "buildTarget": "cmmcFrontend:build:development",
-              "proxyConfig": "proxy.conf.json"
+              "buildTarget": "cmmcFrontend:build:development"
             }
           },
           "defaultConfiguration": "development"

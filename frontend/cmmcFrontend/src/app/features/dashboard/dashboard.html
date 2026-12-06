@@ -2,6 +2,7 @@
   <div><h1>Panel de control</h1><p>Centro de operaciones del entorno de desarrollo.</p></div>
 </div>
 
+@if (permissions.allows('SystemStatus.Read')) {
 <section class="monitor-hero" aria-labelledby="monitor-title">
   <div class="monitor-copy">
     <h2 id="monitor-title">Monitor de servicios</h2>
@@ -60,3 +61,6 @@
     </div>
   </section>
 </div>
+} @else {
+  <a class="btn btn-outline-primary" routerLink="/perfil">Mi perfil</a>
+}

@@ -1,0 +1,63 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="mb-0">Roles y permisos</h1>
+  @if (permissions.allows('Roles.Create')) { <button class="btn btn-primary" type="button" (click)="open(null)">Nuevo rol</button> }
+</div>
+@if (feedback.error()) { <p class="alert alert-danger" role="alert">{{ feedback.error() }}</p> }
+@if (page(); as result) {
+  <section class="card mb-3">
+    <div class="table-responsive"><table class="table card-table">
+      <thead><tr><th scope="col">Rol</th><th scope="col">Código</th><th scope="col">Nivel</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        @for (role of result.items; track role.id) {
+          <tr><td><button type="button" class="btn btn-link p-0" (click)="open(role)">{{ role.displayName }}</button></td><td><code>{{ role.code }}</code></td><td>{{ role.level }}</td><td>{{ role.active ? 'Activo' : 'Desactivado' }}</td></tr>
+        } @empty { <tr><td colspan="4">No hay roles disponibles.</td></tr> }
+      </tbody>
+    </table></div>
+    <div class="card-footer d-flex gap-2">
+      <button type="button" class="btn btn-sm" [disabled]="result.offset === 0" (click)="load(result.offset - result.limit)">Anterior</button>
+      <button type="button" class="btn btn-sm" [disabled]="result.offset + result.limit >= result.total" (click)="load(result.offset + result.limit)">Siguiente</button>
+    </div>
+  </section>
+}
+@if (creating() || selected()) {
+  <section class="card"><div class="card-body">
+    <h2 class="h3">{{ creating() ? 'Nuevo rol' : selected()?.displayName }}</h2>
+    <form class="row g-3 mb-4" (ngSubmit)="save()" #roleForm="ngForm">
+      <div class="col-md"><label for="role-code" class="form-label">Código</label><input class="form-control" id="role-code" name="roleCode" [(ngModel)]="edit.name" required minlength="3" maxlength="64" [readonly]="selected()?.system ?? false"></div>
+      <div class="col-md"><label for="role-name" class="form-label">Nombre</label><input class="form-control" id="role-name" name="roleName" [(ngModel)]="edit.displayName" required maxlength="80"></div>
+      <div class="col-md-3"><label for="role-level" class="form-label">Nivel</label><input class="form-control" type="number" id="role-level" name="roleLevel" [(ngModel)]="edit.level" [min]="selected()?.code === 'SUPER_ADMIN' ? 1 : 2" max="9999" required [readonly]="selected()?.system ?? false"></div>
+      @if (creating() || (selected()?.code !== 'SUPER_ADMIN' && permissions.allows('Roles.Update'))) {
+        <div class="col-12"><button class="btn btn-primary" type="submit" [disabled]="roleForm.invalid || feedback.busy()">Guardar rol</button></div>
+      }
+    </form>
+    @if (selected(); as role) {
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        @if (!role.system && permissions.allows(role.active ? 'Roles.Deactivate' : 'Roles.Activate')) { <button type="button" class="btn btn-outline-primary" (click)="mutate('PATCH', '/' + role.id + '/status', { active: !role.active })">{{ role.active ? 'Desactivar' : 'Activar' }}</button> }
+        @if (permissions.allows('Users.Read')) { <button type="button" class="btn" (click)="listMembers(role)">Usuarios asociados</button> }
+        @if (permissions.any(['Audit.ReadOwn', 'Audit.ReadHierarchy', 'Audit.ReadAll'])) { <button type="button" class="btn" (click)="listHistory(role)">Historial de cambios</button> }
+      </div>
+      @if (members(); as ids) {
+        <h3 class="h4">Usuarios asociados visibles</h3><ul>@for (id of ids; track id) { <li><code>{{ id }}</code></li> } @empty { <li>Sin usuarios asociados visibles.</li> }</ul>
+      }
+      @if (history(); as events) {
+        <h3 class="h4">Actividad del rol</h3><ul>@for (event of events; track event.id) { <li>{{ event.createdAtUtc | date: 'short' }} · {{ event.action }}</li> } @empty { <li>Sin eventos visibles.</li> }</ul>
+      }
+      <h3 class="h4">Matriz de permisos</h3>
+      <div class="row g-3">
+        @for (group of permissionGroups(); track group[0]) {
+          <fieldset class="col-md-6">
+            <legend class="h5">{{ group[0] }}</legend>
+            @for (code of group[1]; track code) {
+              <label class="form-check"><input class="form-check-input" type="checkbox"
+                [checked]="assigned().includes(code)" [disabled]="role.code === 'SUPER_ADMIN' || !permissions.allows('Roles.AssignPermissions') || !permissions.allows(code)"
+                (change)="toggle(code, $any($event.target).checked)"><span class="form-check-label">{{ code }}</span></label>
+            }
+          </fieldset>
+        }
+      </div>
+      @if (role.code !== 'SUPER_ADMIN' && permissions.allows('Roles.AssignPermissions')) {
+        <button type="button" class="btn btn-primary mt-3" (click)="mutate('PUT', '/' + role.id + '/permissions', { permissions: assigned() })">Guardar permisos</button>
+      }
+    }
+  </div></section>
+}

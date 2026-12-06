@@ -5,11 +5,14 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { readFileSync } from 'node:fs';
+import { createServer } from 'node:https';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine();
 
 /**
@@ -39,6 +42,10 @@ app.use(
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  if (req.path !== '/ingresar' && req.path !== '/recuperar') res.set('Cache-Control', 'no-store');
   angularApp
     .handle(req)
     .then((response) =>
@@ -56,13 +63,13 @@ if (isMainModule(import.meta.url) || process.env['pm_id']) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT debe ser un puerto TCP válido.');
   }
-  app.listen(port, 'localhost', (error) => {
-    if (error) {
-      throw error;
-    }
-
-    console.log(`Node Express server listening on http://localhost:${port}`);
-  });
+  const certificate = process.env['CMMC_TLS_CERT'];
+  const key = process.env['CMMC_TLS_KEY'];
+  if (!certificate || !key) {
+    throw new Error('Configurá CMMC_TLS_CERT y CMMC_TLS_KEY con un certificado local.');
+  }
+  createServer({ cert: readFileSync(certificate), key: readFileSync(key) }, app)
+    .listen(port, 'localhost', () => console.log(`Node Express server listening on https://localhost:${port}`));
 }
 
 /**
