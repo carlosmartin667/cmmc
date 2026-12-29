@@ -22,3 +22,5 @@ El catálogo central reside en `CMMC.Domain/Security/PermissionCatalog.cs`. Los 
 | SystemStatus | Read |
 
 La edición de un rol requiere autoridad sobre el rol y sus miembros. Las concesiones requieren que el actor posea el permiso que administra. La asignación de roles comprueba la autoridad del actor, los permisos y la validez de la jerarquía resultante. Todo cambio de acceso propio se rechaza en las rutas administrativas. El rol `SUPER_ADMIN` es esencial y siempre debe quedar al menos una cuenta activa con ese rol. Las reglas de alcance de cada módulo se aplican a la consulta SQL antes de la paginación, los conteos o la exportación. [Jerarquía](HIERARCHY.md) · [Auditoría](AUDIT.md)
+
+El restablecimiento administrativo usa `Users.ResetPassword` y el mismo control de alcance de escritura que las demás operaciones sobre usuarios. Un administrador de rama requiere un subordinado de menor autoridad. Se mantiene el alcance global del superadministrador y la restricción sobre su propia cuenta. [Administración de usuarios](USERS.md)

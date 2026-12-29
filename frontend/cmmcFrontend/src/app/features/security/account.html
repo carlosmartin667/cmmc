@@ -11,9 +11,6 @@
           <dt class="col-4">Correo</dt><dd class="col-8">{{ profile.email }}</dd>
           <dt class="col-4">Roles</dt><dd class="col-8">{{ profile.roles.join(', ') }}</dd>
         </dl>
-        @if (!profile.emailConfirmed) {
-          <button class="btn btn-outline-primary" type="button" (click)="resend()" [disabled]="feedback.busy()">Solicitar confirmación de correo</button>
-        }
       </div></section>
     }
   }

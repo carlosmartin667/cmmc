@@ -57,7 +57,7 @@ public sealed class SecurityDirectory(CmmcDbContext db)
         var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.IsActive, cancellationToken);
         var access = await FindAsync(id, cancellationToken);
         if (user is null || access is null) throw new SecurityOperationException(401, "Autenticación requerida.");
-        return new(user.Id, user.UserName!, user.Email!, user.FirstName, user.LastName, user.EmailConfirmed,
+        return new(user.Id, user.UserName!, user.Email!, user.FirstName, user.LastName,
             user.TwoFactorEnabled, user.MustChangePassword, access.RoleCodes, access.MustChangePassword ? [] : access.Permissions.Order().ToArray());
     }
 

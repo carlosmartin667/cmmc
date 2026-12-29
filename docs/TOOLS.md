@@ -1,5 +1,7 @@
 # Herramientas y auditoría del entorno
 
+El inventario conserva los usos históricos de cada etapa. El trabajo actual usa Git local y GitHub en modo de solo lectura. Los commits, las publicaciones y los disparos manuales de workflows requieren autorización expresa para la tarea. [Reglas de Git y GitHub](../AGENTS.md#git-y-github)
+
 ## Etapa 6
 
 - La skill ASP.NET Core y Microsoft Learn guiaron Identity, JWT Bearer, OpenAPI y EF Core. La documentación de Angular y OWASP aportó las referencias de SSR, interceptores y prevención CSRF. OpenAI Developers se consultó para la configuración MCP. [Docs MCP](https://developers.openai.com/learn/docs-mcp)
@@ -22,7 +24,7 @@
 | Computer Use | Navegación a la pantalla de estado en la ventana nativa de Chrome y comprobación de sus indicadores |
 | SonarQube MCP | Consulta autenticada del servidor, los proyectos, el Quality Gate y los resultados |
 | SonarScanner CLI 8.5.0.16571 y para .NET 11.3.0 | Programas de análisis para Angular y C# |
-| GitHub y Git | Validación del remoto, commits por etapa y consulta de workflows |
+| GitHub y Git | Consulta del remoto y de workflows, y operaciones históricas de la segunda etapa |
 | Skills y herramientas nativas | ASP.NET Core, Computer Use, documentación de OpenAI, terminal, edición, compilación y validación |
 | SQL Server, `sqlcmd`, SSMS y `dotnet-ef` | Inventario del motor, comprobación de permisos de arranque y verificación del contexto SQL Server |
 
@@ -36,18 +38,18 @@ Inventario observado el 5 de diciembre de 2026 en Codex de escritorio para Windo
 
 | Herramienta | Tipo | Proveedor | Versión | Ámbito | Finalidad | Estado | Utilizada en esta tarea |
 |---|---|---|---|---|---|---|---|
-| Terminal y seguimiento de procesos de Codex | Nativa | OpenAI | Sesión administrada | Chat y workspace | Ejecutar PowerShell y consultar procesos en curso | Disponible | Sí, inspección, compilación, pruebas y publicación |
+| Terminal y seguimiento de procesos de Codex | Nativa | OpenAI | Sesión administrada | Chat y workspace | Ejecutar PowerShell y consultar procesos en curso | Disponible | Sí, inspección, compilación y pruebas |
 | Edición por parches | Nativa | OpenAI | Sesión administrada | Workspace | Aplicar cambios en archivos versionables | Disponible | Sí |
 | Búsqueda web | Nativa | OpenAI | Servicio administrado | Web pública | Consultar documentación y metadatos públicos | Disponible | Sí, Microsoft Learn, Angular, NuGet y repositorios públicos |
-| Hora de la sesión | Nativa | OpenAI | Servicio administrado | Chat | Controlar tiempos durante la publicación | Disponible | Sí |
+| Hora de la sesión | Nativa | OpenAI | Servicio administrado | Chat | Controlar tiempos de validación | Disponible | Sí |
 | Coordinación de agentes y subagentes | Nativa | OpenAI | Sesión administrada | Chat | Delegar y coordinar trabajo | Capacidad expuesta | No. Trabajó el agente principal |
 | Browser, Computer Use e ImageGen | Nativas e integraciones oficiales | OpenAI | Sesión administrada | Chat | Automatización visual y generación de imágenes | Capacidad expuesta | No |
 | Codex Desktop / Codex CLI | Aplicación y terminal oficiales | OpenAI | CLI local 0.174.0-alpha.17 | Equipo y chat | Ejecutar el entorno de trabajo | Desktop activo, CLI detectable | Sí. CLI solo para consultar su versión |
 | Codex App Tools | Plugin oficial de escritorio | OpenAI | 26.1201.41126 | Chat | Registrar el avance | Habilitado | Sí, resumen de trabajo |
-| Conector GitHub | Plugin y MCP gestionado | GitHub y OpenAI | Caché remota 0.1.13-77c10e110b37; distribución curada local 1dc19589 | Cuenta y repositorio | Consultar repositorio, identidad y permisos | Conexión comprobada. El repositorio reportó permiso de escritura | Sí, consultas. El push se hizo con Git |
+| Conector GitHub | Plugin y MCP gestionado | GitHub y OpenAI | Caché remota 0.1.13-77c10e110b37; distribución curada local 1dc19589 | Cuenta y repositorio | Consultar repositorio, identidad y permisos | Conexión comprobada en el inventario | Solo lectura en el trabajo habitual |
 | Plugin Management | Conector oficial | OpenAI | 0.1.0 en caché | Chat y conexiones | Consultar política y permisos de apps | Disponible | Sí, lectura de permisos de GitHub |
 | PowerShell y utilidades de Windows | Terminal | Microsoft | 7.7.0 | Equipo | Inspección, JSON, procesos, solicitudes HTTP y certificado temporal | Disponible | Sí |
-| Git para Windows | Terminal de terceros | Git for Windows | 2.56.0.windows.4 | Repositorio | Crear commits, comparar árboles y sincronizar `main` | Instalado | Sí |
+| Git para Windows | Terminal de terceros | Git for Windows | 2.56.0.windows.4 | Repositorio | Consultar estado, comparar cambios y leer historial | Instalado | Sí |
 | Git Credential Manager | Autenticación local | Git Credential Manager | 2.9.1 | Usuario y Git | Autenticar Git por HTTPS | Helper configurado para Git | Sí |
 | GitHub CLI | Terminal de terceros | GitHub | 2.100.0 | Equipo | Diagnóstico del cliente GitHub | Instalado. Sin sesión de `gh` detectada | Solo versión y estado de autenticación |
 | ripgrep | Terminal de terceros | Proyecto ripgrep | 15.2.0 | Workspace | Inventario y búsquedas por nombres o patrones | Instalado | Sí |
@@ -57,7 +59,7 @@ Inventario observado el 5 de diciembre de 2026 en Codex de escritorio para Windo
 | Angular CLI y Vitest | Herramientas del proyecto | Angular y Vitest | 22.3.0 y 5.1.2 | Frontend | Compilar, servir y ejecutar pruebas | Resueltas por npm | Sí |
 | ASP.NET Core, OpenAPI y Swagger UI | Runtime y dependencias del proyecto | Microsoft y Swashbuckle | 11.0.0, OpenAPI 3.2, middleware Swagger UI 11.0.1 | Backend | Servir la API y su documentación | Verificados en localhost | Sí |
 | Express | Dependencia del proyecto | Proyecto Express | 5.3.0 | Frontend | Servir el build de Angular | Verificado en localhost | Sí |
-| Tabler | Template del proyecto | The Tabler Authors | 1.8.1, revisión `be1af0416` | Copia de referencia | Recursos visuales, fuentes y licencias | Copia presente, integración pendiente | Solo inspección y publicación de la copia |
+| Tabler | Template del proyecto | The Tabler Authors | 1.8.1, revisión `be1af0416` | Copia de referencia | Recursos visuales, fuentes y licencias | Copia presente, integración pendiente en el inventario inicial | Inspección de la copia |
 | Visual Studio Code | Editor | Microsoft | 1.149.0 | Equipo | Editar y depurar | Instalado | CLI para consultar versión y extensiones |
 | Visual Studio Community 2026 | IDE | Microsoft | 18.13.12412.241 | Equipo | Ejecutar y depurar .NET | Instalado | Solo consulta de inventario |
 | Lanzador Python `py` | Terminal | Python Software Foundation | Intérprete sin verificar | Equipo | Detectar si hay un intérprete | Lanzador visible. `py -3` no encontró un intérprete | Solo comprobación de disponibilidad |
@@ -146,8 +148,8 @@ Skills de las familias expuestas en el catálogo de esta sesión.
 |---|---|---|---|---|---|
 | Codex, terminal y edición | Lectura del workspace y escritura controlada. Git y operaciones de red usaron el mecanismo de autorización del entorno | El servicio de Codex procesa la solicitud, los archivos o fragmentos usados en el chat y resultados de herramientas | Sesión de Codex | Según el plan y los límites de la cuenta | Herramientas de asistencia opcionales |
 | Búsqueda web y resumen de Codex | Acceso a documentación pública y al estado del chat | Términos de búsqueda, URLs públicas y etiquetas de avance | Sesión de Codex | Según el plan | Opcionales |
-| Git por HTTPS y GitHub | Git lee y escribe el repositorio local. El push escribe en `main` del remoto | Código versionado, árbol, metadatos de commits y consultas de refs al repositorio público elegido | Git Credential Manager para el push | Según servicios y plan de GitHub. La tarea realizó consultas y pushes | Git para versionar. GitHub para sincronizar este remoto |
-| Conector GitHub y Plugin Management | Consultas de metadatos, identidad y permisos. El repositorio reportó acceso de escritura para la cuenta | Identificador del repositorio y consultas de permisos a los servicios conectados | Conexión gestionada | Según el plan aplicable | Opcionales. La publicación usó Git |
+| Git por HTTPS y GitHub | Lectura habitual. Las escrituras requieren autorización por operación | Estado, metadatos e historial del repositorio | Git Credential Manager para operaciones HTTPS que requieran autenticación | Según servicios y plan de GitHub | Local para revisión de cambios. La consulta remota es opcional |
+| Conector GitHub y Plugin Management | Consultas de metadatos, identidad y permisos | Identificador del repositorio y consultas de permisos a los servicios conectados | Conexión gestionada | Según el plan aplicable | Opcionales |
 | npm y NuGet.org | Leen manifiestos y escriben dependencias y cachés locales. npm ejecuta únicamente scripts permitidos por su política | Solicitudes de paquetes y metadatos de dependencias para las consultas de auditoría. Los registros públicos identificados fueron `registry.npmjs.org` y `api.nuget.org` | Las fuentes públicas utilizadas no exigieron credenciales adicionales en esta tarea | Posibles costos de fuentes privadas o servicios contratados por separado | Sí, para preparar dependencias en un entorno nuevo |
 | Angular, Express, ASP.NET Core, clientes HTTP y certificado de prueba | Leen código o artefactos y generan salidas ignoradas. Las comprobaciones se hicieron contra localhost | Consultas HTTP y TLS locales, además del acceso a registros descrito para los gestores de paquetes | Certificado temporal con clave privada fuera del repositorio para la prueba HTTPS | Sin cargos de servicio observados para la ejecución local | Sí para compilar y ejecutar. Clientes de prueba intercambiables |
 | Editores, extensiones, otros MCP y servicios gestionados | Los permisos dependen de la herramienta y la conexión. Solo se comprobó el inventario de las herramientas ajenas al flujo | Durante esta tarea solo se ejecutaron consultas locales de versiones y configuración para este grupo | Sin verificar para cada integración | Dependen de proveedor y plan | Opcionales |

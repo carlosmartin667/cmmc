@@ -5,7 +5,7 @@
 | Comando en `frontend/cmmcFrontend` | Resultado |
 |---|---|
 | `npm ci` | Instala el lockfile |
-| `npm start -- --ssl --ssl-cert ruta.pem --ssl-key ruta.key` | Sirve Angular en [https://localhost:4200/](https://localhost:4200/) |
+| `npm start` | Sirve Angular y el proxy en [https://localhost:4200/](https://localhost:4200/) |
 | `npm run typecheck` | Comprueba TypeScript de aplicación y pruebas |
 | `npm run lint` | Analiza TypeScript y plantillas, incluidas reglas de accesibilidad |
 | `npm test -- --watch=false` | Ejecuta las pruebas existentes |
@@ -13,18 +13,17 @@
 | `npm run build -- --configuration development` | Compila en modo de desarrollo |
 | `npm run build` | Genera el build de producción bajo `dist/cmmcFrontend/` |
 
-`src/environments/` declara la URL HTTPS de la API y los enlaces de documentación. Angular y Express usan orígenes de desarrollo autorizados en CORS. El interceptor de estado cancela la solicitud tras seis segundos sin recibir un evento HTTP nuevo. La pantalla presenta disponibilidad de la API y de SQL en indicadores independientes.
+`src/environments/` usa la ruta relativa `/api` y conserva los enlaces de documentación de la API. Angular 22 reenvía `/api/**` mediante el proxy de Vite configurado en `proxy.conf.json`. El destino es `https://localhost:7268` con verificación de certificado. Reinicia `npm start` al cambiar el proxy. El interceptor de estado aplica su plazo de seis segundos de inactividad y la pantalla distingue API y SQL. [Proxy de Angular](https://angular.dev/tools/cli/serve#proxying-to-a-backend-server)
 
 Las pantallas privadas incluyen perfil, seguridad, sesiones, actividad, usuarios, roles y permisos, jerarquía, auditoría, configuración y estado del sistema. Los guards y la navegación consultan el perfil. Las políticas de la API aplican los controles efectivos. [Autenticación](AUTHENTICATION.md) · [Autorización](AUTHORIZATION.md)
 
 ## Express y prerenderizado
 
-El servidor Express conserva el renderizado Angular. Prerenderiza `/ingresar` y `/recuperar`. Las rutas privadas reciben una página base sin información de sesión y la aplicación las completa en el navegador. Las rutas desconocidas devuelven HTTP `404`. Express escucha en HTTPS en `localhost`, con host restringido y sin caché de respuestas privadas.
+El servidor Express conserva el renderizado Angular y prerenderiza `/ingresar`. Las rutas privadas reciben una página base sin información de sesión y se completan en el navegador. Las rutas desconocidas devuelven HTTP `404`. Express atiende `/api` antes de archivos estáticos y SSR. Preserva el origen, las credenciales y los encabezados de CSRF y correlación. El proxy mantiene TLS hasta la API y desactiva la caché de esas respuestas.
 
 ```powershell
-$env:CMMC_TLS_CERT = "$env:USERPROFILE/CMMC-local/tls/localhost.pem"
-$env:CMMC_TLS_KEY = "$env:USERPROFILE/CMMC-local/tls/localhost.key"
+npm run build
 npm run serve:ssr:cmmcFrontend
 ```
 
-Abre [https://localhost:4000/ingresar](https://localhost:4000/ingresar). `PORT` permite elegir un puerto distinto para el proceso. Si cambia el origen, actualiza la lista de orígenes permitidos de la API. [Perfiles y CORS](BACKEND.md)
+Abre [https://localhost:4000/ingresar](https://localhost:4000/ingresar). Si elegís otro puerto con `PORT`, registra su origen HTTPS exacto en la lista permitida de la API. [Certificados](SETUP.md#frontend) · [Perfiles y CORS](BACKEND.md)

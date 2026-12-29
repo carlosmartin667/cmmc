@@ -10,9 +10,6 @@ const roles = () => import('./features/security/access-roles').then((page) => pa
 export const routes: Routes = [
   { path: 'ingresar', title: 'Ingresar | CMMC', data: { mode: 'login' }, loadComponent: signIn },
   { path: 'verificar', title: 'Segundo factor | CMMC', data: { mode: 'verify' }, loadComponent: signIn },
-  { path: 'recuperar', title: 'Recuperar contraseña | CMMC', data: { mode: 'forgot' }, loadComponent: signIn },
-  { path: 'restablecer', title: 'Restablecer contraseña | CMMC', data: { mode: 'reset' }, loadComponent: signIn },
-  { path: 'confirmar-correo', title: 'Confirmar correo | CMMC', data: { mode: 'confirm' }, loadComponent: signIn },
   { path: 'acceso-denegado', title: 'Acceso denegado | CMMC', data: { mode: 'invalid' }, loadComponent: signIn },
   { path: 'sesion-expirada', title: 'Sesión expirada | CMMC', data: { mode: 'expired' }, loadComponent: signIn },
   { path: 'cambiar-clave', title: 'Cambiar contraseña | CMMC', data: { mode: 'change' }, canActivate: [authGuard], loadComponent: signIn },

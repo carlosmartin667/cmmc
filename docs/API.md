@@ -23,8 +23,8 @@ Las rutas `/api` exigen HTTPS. Una solicitud protegida recibe `401` si falta aut
 
 | Recurso | Métodos y rutas |
 |---|---|
-| Acceso público | `POST /api/auth/login`, `/refresh`, `/2fa/verify`, `/forgot-password`, `/reset-password`, `/confirm-email` |
-| Cuenta | `GET /api/auth/me`, `POST /api/auth/logout`, `/logout-all`, `/change-password`, `/resend-confirmation` |
+| Acceso público | `POST /api/auth/login`, `/refresh`, `/2fa/verify` |
+| Cuenta | `GET /api/auth/me`, `POST /api/auth/logout`, `/logout-all`, `/change-password` |
 | Segundo factor | `POST /api/auth/2fa/setup`, `/enable`, `/disable`, `/recovery-codes` |
 | Usuarios | `GET /api/users`, `GET /api/users/{id}`, `POST /api/users`, `PUT /api/users/{id}` |
 | Administración de usuario | `PATCH /api/users/{id}/status`, `PUT /api/users/{id}/roles`, `/manager`, `/permissions`, `POST /api/users/{id}/reset-password` |
@@ -36,3 +36,5 @@ Las rutas `/api` exigen HTTPS. Una solicitud protegida recibe `401` si falta aut
 | Configuración | `GET /api/settings`, `PUT /api/settings` |
 
 La paginación usa `offset` y `limit`. Login responde `202` con un desafío cuando hace falta TOTP. Para login, verificación de acceso TOTP, refresh y logout, Swagger requiere ingresar `X-CMMC-CSRF: 1` cuando se construye una solicitud manual y el navegador envía el origen. [Autenticación](AUTHENTICATION.md) · [Auditoría](AUDIT.md)
+
+El login admite acceso anónimo. Responde `401` cuando Identity rechaza el ingreso y `429` al alcanzar el límite de solicitudes. Un origen o encabezado CSRF no autorizado devuelve `403`. Una solicitud inválida devuelve `400` y un firmante JWT indisponible devuelve `503`.

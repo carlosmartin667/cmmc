@@ -95,27 +95,6 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         await transaction.CommitAsync(cancellationToken);
     }
 
-    public async Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken)
-    {
-        await using var transaction = await securityWrite.BeginAsync(cancellationToken);
-        var user = await UserAsync(request.UserId, 400);
-        DemandIdentity(await users.ResetPasswordAsync(user, request.Token, request.Password));
-        user.MustChangePassword = false;
-        await SecretChangedAsync(user, "PasswordReset", cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-    }
-
-    public async Task<bool> ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken)
-    {
-        await using var transaction = await securityWrite.BeginAsync(cancellationToken);
-        var user = await UserAsync(request.UserId, 400);
-        var firstConfirmation = !user.EmailConfirmed;
-        DemandIdentity(await users.ConfirmEmailAsync(user, request.Token));
-        await audit.RecordAsync(new(Authentication, Authentication, "EmailConfirmed", 204, user.Id), cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return firstConfirmation;
-    }
-
     public async Task<AuthenticatorSetup> SetupAuthenticatorAsync(Guid id, Guid sessionId, string password, CancellationToken cancellationToken)
     {
         await using var transaction = await securityWrite.BeginAsync(cancellationToken);
@@ -222,10 +201,10 @@ public sealed class IdentityService(CmmcDbContext db, UserManager<CmmcUser> user
         return user;
     }
 
-    private async Task<CmmcUser> UserAsync(Guid id, int status = 401) =>
+    private async Task<CmmcUser> UserAsync(Guid id) =>
         await users.FindByIdAsync(id.ToString()) is { IsActive: true } user
             ? user
-            : throw new SecurityOperationException(status, "La operación no está disponible.");
+            : throw new SecurityOperationException(401, "La operación no está disponible.");
 
     private Task<bool> VerifyAuthenticatorAsync(CmmcUser user, string code) =>
         users.VerifyTwoFactorTokenAsync(user, users.Options.Tokens.AuthenticatorTokenProvider, code.Replace(" ", "").Replace("-", ""));

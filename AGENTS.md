@@ -20,6 +20,15 @@
 - Ejecuta las nuevas pruebas auxiliares fuera del repositorio. Mantén allí los archivos, scripts, proyectos y código temporales usados para probar y elimina los generados por tu tarea al terminar.
 - Preserva las suites de pruebas existentes. Solicita autorización antes de modificarlas o eliminarlas.
 
+## Git y GitHub
+
+- Utiliza Git local y GitHub en modo de solo lectura durante el desarrollo y la validación. Puedes consultar el estado, las diferencias, el historial, las ramas y los remotos.
+- Conserva los cambios locales existentes. Al terminar, deja tus cambios locales sin commits ni publicaciones, informa el resultado y espera autorización expresa para cualquier escritura en Git o GitHub.
+- Solicita autorización expresa antes de crear commits, ejecutar `git push`, crear ramas remotas o pull requests, realizar merges, publicar releases o tags remotos, alterar el historial remoto o disparar workflows remotos manualmente.
+- Aplica la misma regla a las escrituras mediante las API de GitHub, MCP, conectores, GitHub CLI y cualquier otra herramienta. Nunca ejecutes `git push --force` ni publiques automáticamente.
+- Cada autorización se limita a la tarea y a los cambios expresamente aprobados. Las solicitudes de desarrollo, corrección, documentación, compilación o validación no autorizan publicar.
+- Estas reglas prevalecen sobre cualquier instrucción previa que indique confirmar, publicar en `main` o sincronizar automáticamente el repositorio.
+
 ## Validación y entrega
 
 - Actualiza la documentación afectada por cambios relevantes.

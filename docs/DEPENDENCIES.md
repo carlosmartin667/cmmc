@@ -43,4 +43,6 @@ Node.js 26.13.1, TypeScript 6.0.3 y RxJS 7.8.2 cumplen los intervalos publicados
 
 ASP.NET Core genera OpenAPI y el paquete Swagger UI aporta la interfaz. EF Core permite conectar con el motor y preparar migraciones para entidades futuras. SonarScanner CLI y SonarScanner para .NET se ejecutan como herramientas de análisis separadas del runtime de CMMC. [Análisis local](SONARQUBE.md)
 
+El retiro del envío de correo no modifica los manifiestos. El código retirado usaba una biblioteca estándar de .NET y carecía de paquetes exclusivos de envío.
+
 [Inventario y licencia de la copia de Tabler](TEMPLATE.md)

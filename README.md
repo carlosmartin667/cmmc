@@ -2,6 +2,10 @@
 
 CMMC reúne un panel Angular 22 con Tabler y una API ASP.NET Core .NET 11, con usuarios, JWT, permisos, jerarquía y auditoría en SQL Server `cmmcDB`. La aplicación se ejecuta en desarrollo local.
 
+El ingreso admite nombre de usuario o correo. El restablecimiento de contraseña se realiza desde la administración autorizada. [Autenticación y sesiones](docs/AUTHENTICATION.md)
+
+El desarrollo y la validación se realizan localmente. Los commits y cualquier escritura en Git o GitHub requieren autorización expresa para los cambios concretos. [Reglas del proyecto](AGENTS.md#git-y-github)
+
 ## Inicio rápido
 
 Usa .NET SDK **11.0.100**, Node.js **26.13.1** y npm **12.2.3**. Ejecuta los bloques en terminales separadas desde la raíz. Prepará la conexión, el certificado local y el acceso inicial antes de abrir el panel. [Configuración del entorno](docs/SETUP.md) · [Primer acceso](docs/AUTHENTICATION.md)
@@ -17,7 +21,7 @@ dotnet run --project CMMC.API --launch-profile https
 ```powershell
 Set-Location frontend/cmmcFrontend
 npm ci
-npm start -- --ssl --ssl-cert "$env:USERPROFILE/CMMC-local/tls/localhost.pem" --ssl-key "$env:USERPROFILE/CMMC-local/tls/localhost.key"
+npm start
 ```
 
 | Servicio | Dirección |

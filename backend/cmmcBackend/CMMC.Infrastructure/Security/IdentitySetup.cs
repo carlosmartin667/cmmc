@@ -26,8 +26,9 @@ public static class IdentitySetup
             options.Password.RequireUppercase = false;
             options.Password.RequireNonAlphanumeric = false;
         }).AddRoles<CmmcRole>().AddEntityFrameworkStores<CmmcDbContext>()
-            .AddUserStore<ProtectedUserStore>().AddDefaultTokenProviders();
-        services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromMinutes(30));
+            .AddUserStore<ProtectedUserStore>()
+            .AddTokenProvider<DataProtectorTokenProvider<CmmcUser>>(TokenOptions.DefaultProvider)
+            .AddTokenProvider<AuthenticatorTokenProvider<CmmcUser>>(TokenOptions.DefaultAuthenticatorProvider);
         services.AddOptions<SessionOptions>().BindConfiguration("Security:Sessions").Validate(x => x.IsValid()).ValidateOnStart();
         services.AddScoped<SecurityWrite>();
         services.AddScoped<SecurityDirectory>();
@@ -40,13 +41,6 @@ public static class IdentitySetup
         services.AddScoped<AuditReader>();
         services.AddScoped<SettingsService>();
         services.AddSingleton<PasswordTiming>();
-        services.AddOptions<IdentityMailOptions>().BindConfiguration("Security:Mail");
-        services.AddScoped<IdentityMail>();
-        services.AddScoped<MailActivity>();
-        services.AddScoped<MailDelivery>();
-        services.AddSingleton<IEmailTransport, SmtpEmailTransport>();
-        services.AddSingleton<MailDeliveryQueue>();
-        services.AddHostedService(provider => provider.GetRequiredService<MailDeliveryQueue>());
         return services;
     }
 }

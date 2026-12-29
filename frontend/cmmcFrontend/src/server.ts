@@ -8,6 +8,7 @@ import express from 'express';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:https';
 import { join } from 'node:path';
+import { proxyApi } from './api-proxy';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -15,17 +16,7 @@ const app = express();
 app.disable('x-powered-by');
 const angularApp = new AngularNodeAppEngine();
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+app.use('/api', proxyApi);
 
 /**
  * Serve static files from /browser
@@ -45,7 +36,7 @@ app.use((req, res, next) => {
   res.set('Referrer-Policy', 'no-referrer');
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('X-Frame-Options', 'DENY');
-  if (req.path !== '/ingresar' && req.path !== '/recuperar') res.set('Cache-Control', 'no-store');
+  if (req.path !== '/ingresar') res.set('Cache-Control', 'no-store');
   angularApp
     .handle(req)
     .then((response) =>

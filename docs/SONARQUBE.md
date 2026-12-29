@@ -71,9 +71,9 @@ Angular importó el LCOV de 11 pruebas, incluidas las dos versionadas y nueve au
 
 Angular importó cobertura de 30 pruebas, incluidas las dos versionadas. El backend importó solicitudes HTTP contra SQL aislado, la ejecución idempotente del bootstrap y la generación de SQL de avance y reversión. El script de avance coincidió con el SQL aplicado en `cmmcDB`. El SQL de reversión se generó para revisión. Se mantuvieron los umbrales, las suites versionadas y el alcance de código productivo. CI usa sus suites versionadas, por lo que sus métricas de cobertura pueden diferir. [CI](CI-CD.md)
 
-## Validación del correo transaccional
+## Análisis histórico de la revisión `983d164`
 
-El análisis local de .NET para `983d164` importó la cobertura de la prueba HTTP con SQL Server aislado y un relay STARTTLS local. Los escenarios ejercitaron las cinco plantillas, confirmación, restablecimiento, rechazo al reutilizar el token de recuperación, respuestas transitorias y permanentes y auditoría. La captura de esta revisión se centró en los flujos de correo. El análisis mantuvo todo el backend en su alcance habitual y conservó los umbrales de Sonar way.
+El análisis local de .NET para `983d164` importó cobertura HTTP con SQL Server aislado durante la etapa de correo transaccional. El proyecto retiró esa función el 9 de diciembre de 2026. El análisis histórico mantuvo todo el backend en su alcance habitual y conservó los umbrales de Sonar way.
 
 | Métrica | Backend `983d164` |
 |---|---:|
@@ -84,4 +84,44 @@ El análisis local de .NET para `983d164` importó la cobertura de la prueba HTT
 | Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 |
 | Quality Gate | Rechazado por cobertura |
 
-La verificación con Gmail alcanzó la negociación STARTTLS y la validación del certificado de `smtp.gmail.com:587`. La autenticación y la recepción en el buzón están pendientes de la configuración local de la cuenta autorizada. [SonarQube local](http://localhost:9000/dashboard?id=cmmc-backend) · [Configuración de Gmail](AUTHENTICATION.md#correo-transaccional)
+## Retiro del correo transaccional
+
+Los análisis locales del 9 de diciembre de 2026 usaron el árbol de trabajo sin commit sobre `d9421a2`. SonarQube analizó 50 archivos de frontend y los cuatro proyectos .NET. El frontend importó el LCOV de las dos pruebas versionadas. El backend importó cobertura HTTP de autenticación, sesiones, segundo factor, usuarios, roles, jerarquía y auditoría con SQL Server aislado.
+
+| Métrica | Frontend | Backend |
+|---|---:|---:|
+| Cobertura total | 1,5 % | 82,9 % |
+| Cobertura de código nuevo | 0,0 % | 82,7 % |
+| Duplicación de código nuevo | 0,0 % | 0,0 % |
+| Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| Quality Gate Sonar way | Aprobado con la excepción existente para cambios pequeños | Aprobado |
+
+SonarQube contó ocho líneas nuevas en el frontend, una de ellas sujeta a cobertura. La regla existente para cambios pequeños omitió las condiciones de duplicación y cobertura. Se conservaron los umbrales, perfiles y exclusiones. Los escáneres señalaron que algunos archivos locales carecían de atribución Git al analizar cambios sin commit. [Regla de SonarQube](https://docs.sonarsource.com/sonarqube-community-build/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates)
+
+## Proxy HTTPS local
+
+El análisis del frontend del 9 de diciembre de 2026 usó los cambios locales sobre `d9421a2`. Importó la cobertura de las dos pruebas Angular versionadas y de pruebas HTTP y TLS auxiliares del proxy, ejecutadas fuera del repositorio. Se comprobó el reenvío, los preflights, el rechazo de tráfico HTTP y el rechazo de un certificado sin confianza.
+
+| Métrica | Frontend |
+|---|---:|
+| Cobertura total | 9,5 % |
+| Cobertura de código nuevo | 89,7 % |
+| Duplicación de código nuevo | 0,0 % |
+| Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 |
+| Quality Gate Sonar way | Aprobado con umbral de cobertura nueva del 80 % |
+
+El cambio de proxy no modificó el código del backend. Su análisis local vigente conserva el Quality Gate aprobado y el 82,7 % de cobertura nueva. Los dos proyectos mantienen sus umbrales, perfiles y exclusiones. [Frontend](http://localhost:9000/dashboard?id=cmmc-frontend) · [Backend](http://localhost:9000/dashboard?id=cmmc-backend)
+
+## Diagnóstico del HTTP 401 de inicio de sesión
+
+El análisis local del frontend del 9 de diciembre de 2026, a las 17:43 de Buenos Aires, incluyó 52 archivos del árbol de trabajo sobre `d9421a2`, con cambios sin commit. Importó la cobertura de las dos pruebas versionadas, quince pruebas auxiliares de autenticación y dos escenarios auxiliares del proxy HTTPS. Las pruebas auxiliares se ejecutaron fuera del repositorio. El análisis vigente del backend corresponde al retiro del correo transaccional sobre la misma revisión. [Frontend](http://localhost:9000/dashboard?id=cmmc-frontend) · [Backend](http://localhost:9000/dashboard?id=cmmc-backend)
+
+| Métrica | Frontend del diagnóstico | Backend vigente |
+|---|---:|---:|
+| Cobertura total | 19,7 % | 82,9 % |
+| Cobertura de código nuevo | 93,1 % | 82,7 % |
+| Duplicación de código nuevo | 0,0 % | 0,0 % |
+| Bugs, vulnerabilidades, hotspots y code smells | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| Quality Gate Sonar way | Aprobado | Aprobado |
+
+El umbral de cobertura nueva sigue en 80 %. El escáner del frontend reportó atribución Git incompleta en archivos con cambios locales.

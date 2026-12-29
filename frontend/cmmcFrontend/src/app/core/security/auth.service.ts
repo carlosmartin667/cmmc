@@ -14,7 +14,6 @@ export interface Profile {
   readonly email: string;
   readonly firstName: string;
   readonly lastName: string;
-  readonly emailConfirmed: boolean;
   readonly twoFactorEnabled: boolean;
   readonly mustChangePassword: boolean;
   readonly roles: readonly string[];

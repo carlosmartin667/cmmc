@@ -13,4 +13,6 @@
 
 El modelo mantiene índices únicos filtrados de usuario y correo normalizados. El responsable, el creador y el último editor referencian al usuario. Las relaciones históricas de auditoría, sesión y jerarquía restringen la eliminación. Identity conserva sus mecanismos de sello de seguridad y concurrencia. La clave de refresh token es un hash y las fechas de seguridad se guardan en UTC. Los códigos de permiso se relacionan con sus asignaciones mediante claves compuestas.
 
+`Email`, `NormalizedEmail`, `EmailConfirmed` y `EmailIndex` pertenecen a Identity. El correo normalizado sigue respaldando la unicidad y el ingreso. El retiro de la confirmación conserva el campo estándar `EmailConfirmed` y los registros existentes.
+
 Las migraciones se generan con EF Core y se revisan como SQL idempotente. El backup anterior a la migración se verificó mediante `RESTORE VERIFYONLY ... WITH CHECKSUM`. El arranque ordinario de la API deja la migración y la inicialización como operaciones explícitas. [Base de datos](DATABASE.md) · [Autenticación](AUTHENTICATION.md)

@@ -59,11 +59,6 @@ export class Account {
       });
   }
 
-  protected resend(): void {
-    this.feedback.run(this.auth.authPost('resend-confirmation', {}), () =>
-      this.feedback.notice.set('Se solicitó el envío del correo de confirmación.'));
-  }
-
   protected logout(all: boolean): void {
     this.feedback.run(this.auth.logout(all), () => undefined);
   }

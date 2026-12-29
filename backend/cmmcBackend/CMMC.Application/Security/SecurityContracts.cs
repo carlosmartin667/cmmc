@@ -7,15 +7,12 @@ public sealed record LoginRequest(
     [Required, StringLength(256)] string Password,
     bool Remember);
 public sealed record VerifyRequest([Required, StringLength(64)] string Code, [StringLength(128)] string? Challenge, bool Recovery);
-public sealed record ConfirmEmailRequest(Guid UserId, [Required, StringLength(4096)] string Token);
-public sealed record ForgotPasswordRequest([EmailAddress, Required, StringLength(256)] string Email);
-public sealed record ResetPasswordRequest(Guid UserId, [Required, StringLength(4096)] string Token, [Required, StringLength(256, MinimumLength = 12)] string Password);
 public sealed record ChangePasswordRequest([Required, StringLength(256)] string CurrentPassword, [Required, StringLength(256, MinimumLength = 12)] string Password);
 public sealed record PasswordProof([Required, StringLength(256)] string Password, [Required, StringLength(32)] string Code);
 public sealed record AdminPasswordRequest([Required, StringLength(256, MinimumLength = 12)] string Password);
 
 public sealed record UserProfile(Guid Id, string UserName, string Email, string FirstName, string LastName,
-    bool EmailConfirmed, bool TwoFactorEnabled, bool MustChangePassword, IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions);
+    bool TwoFactorEnabled, bool MustChangePassword, IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions);
 public sealed record AccessResponse(string AccessToken, DateTimeOffset ExpiresAtUtc, bool MustChangePassword);
 public sealed record LoginChallengeResponse(string Challenge);
 public sealed record AuthenticatorSetup(string SharedKey, string Uri);

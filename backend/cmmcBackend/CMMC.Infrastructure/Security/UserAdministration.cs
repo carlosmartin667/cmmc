@@ -6,8 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CMMC.Infrastructure.Security;
 
-public sealed record UserEmailChange(bool Changed, string? PreviousConfirmedAddress);
-
 public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> users, SecurityDirectory directory,
     SecurityWrite securityWrite, SessionService sessions, IAuditService audit, TimeProvider clock)
 {
@@ -76,16 +74,14 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         return user.Id;
     }
 
-    public async Task<UserEmailChange> UpdateAsync(Guid actor, Guid id, UpdateUserRequest request, CancellationToken ct)
+    public async Task UpdateAsync(Guid actor, Guid id, UpdateUserRequest request, CancellationToken ct)
     {
         await using var transaction = await securityWrite.BeginAsync(ct);
         var user = await WritableAsync(actor, id, PermissionCatalog.UsersUpdate, ct);
         user.FirstName = request.FirstName.Trim();
         user.LastName = request.LastName.Trim();
         var nextEmail = request.Email?.Trim();
-        var emailChanged = nextEmail is not null && !string.Equals(nextEmail, user.Email, StringComparison.OrdinalIgnoreCase);
-        var previous = emailChanged && user.EmailConfirmed ? user.Email : null;
-        if (emailChanged)
+        if (nextEmail is not null && !string.Equals(nextEmail, user.Email, StringComparison.OrdinalIgnoreCase))
         {
             IdentityService.DemandIdentity(await users.SetEmailAsync(user, nextEmail));
             await sessions.RevokeAllForUserAsync(id, ct);
@@ -95,10 +91,9 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         await SaveAsync(user, actor);
         await RecordAsync(user, "Updated", 204, null, null, ct);
         await transaction.CommitAsync(ct);
-        return new(emailChanged, previous);
     }
 
-    public async Task<bool> SetStatusAsync(Guid actor, Guid id, bool active, CancellationToken ct)
+    public async Task SetStatusAsync(Guid actor, Guid id, bool active, CancellationToken ct)
     {
         await using var transaction = await securityWrite.BeginAsync(ct);
         var user = await WritableAsync(actor, id, active ? PermissionCatalog.UsersActivate : PermissionCatalog.UsersDeactivate, ct);
@@ -113,7 +108,6 @@ public sealed class UserAdministration(CmmcDbContext db, UserManager<CmmcUser> u
         await SaveAsync(user, actor);
         await RecordAsync(user, active ? "Activated" : "Deactivated", 204, new(Active: before), new(Active: active), ct);
         await transaction.CommitAsync(ct);
-        return before != active;
     }
 
     public async Task AssignRolesAsync(Guid actor, Guid id, Guid[] roleIds, CancellationToken ct)

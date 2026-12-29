@@ -1,5 +1,23 @@
 # Historial de cambios
 
+## 2026-12-09
+
+### Mensajes de inicio de sesión
+
+- El formulario diferencia un rechazo de credenciales, una sesión expirada, el límite de solicitudes y los errores de comunicación o del servidor.
+- El formulario de cambio obligatorio permite cerrar sesión y conserva el cambio pendiente para el siguiente ingreso.
+
+### Acceso local por HTTPS
+
+- Angular y Express usan `/api` bajo su propio origen HTTPS. Los proxies validan el certificado de la API.
+- Los comandos locales cargan el par de certificados de desarrollo para arrancar sin argumentos SSL manuales.
+
+### Retiro del correo transaccional
+
+- Se eliminaron el envío de correo, la confirmación de direcciones y la recuperación pública de contraseña, junto con sus vistas y configuración.
+- El correo permanece como dato de cuenta e identificador de ingreso. El restablecimiento administrativo conserva el cambio obligatorio de contraseña, la revocación de sesiones y la auditoría.
+- Los cambios de Git y GitHub requieren autorización expresa por tarea. La entrega predeterminada es local.
+
 ## 2026-12-06
 
 ### Correo transaccional

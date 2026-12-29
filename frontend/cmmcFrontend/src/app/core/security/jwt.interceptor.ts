@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
 const anonymous = new Set([
-  'login', 'refresh', '2fa/verify', 'forgot-password', 'reset-password', 'confirm-email',
+  'login', 'refresh', '2fa/verify',
 ]);
 
 export const jwtInterceptor: HttpInterceptorFn = (request, next) => {

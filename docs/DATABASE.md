@@ -27,6 +27,8 @@ sqlcmd -S 'lpc:localhost\MSSQLSERVER02' -E -C -d master -b -Q "SELECT name,state
 
 ## Configuración de la API
 
+El retiro del correo transaccional carece de cambios de esquema. Se conservan los campos estándar de Identity y el historial de auditoría. EF Core confirmó que el modelo coincide con la última migración. `DBCC CHECKDB` verificó la integridad de `cmmcDB` y la API devolvió `200` en readiness conectado a la base. Las pruebas de escritura se ejecutaron en bases desechables. [Modelo SQL](DATABASE-MODEL.md)
+
 Usa User Secrets con la clave `ConnectionStrings:CmmcDatabase` o la variable `ConnectionStrings__CmmcDatabase`. La conexión integrada local usa `Server=lpc:localhost\MSSQLSERVER02;Database=cmmcDB;Integrated Security=True;Encrypt=True`. Si el certificado local es autofirmado, configura su confianza o limita `TrustServerCertificate=True` a esa conexión de desarrollo.
 
 Desde `backend/cmmcBackend`, comprueba la configuración de EF Core con `dotnet ef dbcontext info --project CMMC.Infrastructure --startup-project CMMC.API --context CmmcDbContext`. Ejecuta el perfil HTTPS y compara [live](https://localhost:7268/health/live) con [ready](https://localhost:7268/health/ready). Readiness comprueba la conexión por EF Core con un límite de cuatro segundos. Un resultado `503` indica que la base no está disponible para la API.

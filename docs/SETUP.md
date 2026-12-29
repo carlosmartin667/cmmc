@@ -16,6 +16,8 @@ dotnet tool restore
 
 El manifiesto restaura `dotnet-ef` para el repositorio. Desde la raíz comprueba el SDK mediante `dotnet --version`. Angular 22 admite las versiones de Node.js y TypeScript declaradas. [Compatibilidad Angular](https://angular.dev/reference/versions)
 
+La configuración, compilación y validación se realizan localmente. El mantenedor autoriza por separado las escrituras en Git y GitHub. [Reglas del proyecto](../AGENTS.md#git-y-github)
+
 ## API
 
 ```powershell
@@ -30,6 +32,7 @@ Configura la conexión local y comprueba `/health/ready` para validar SQL Server
 El perfil HTTPS requiere un certificado de desarrollo confiable. La API busca el certificado de firma JWT por `Security:Jwt:CertificateThumbprint` en el almacén personal del usuario. Usá un certificado de firma RSA separado del certificado HTTPS. [Certificados .NET](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-dev-certs)
 
 ```powershell
+dotnet dev-certs https --check
 dotnet dev-certs https --check --trust
 ```
 
@@ -38,7 +41,9 @@ dotnet dev-certs https --check --trust
 ```powershell
 Set-Location frontend/cmmcFrontend
 npm ci
-npm start -- --ssl --ssl-cert "$env:USERPROFILE/CMMC-local/tls/localhost.pem" --ssl-key "$env:USERPROFILE/CMMC-local/tls/localhost.key"
+npm start
 ```
 
-Ejecuta el bloque desde la raíz en una segunda terminal. El entorno preparado usa un certificado local ya confiable exportado a la carpeta privada `CMMC-local/tls`. Abre [Ingresar a CMMC](https://localhost:4200/ingresar). [Compilación, pruebas y Express](FRONTEND.md)
+Ejecuta el bloque desde la raíz en una segunda terminal. El iniciador usa `%USERPROFILE%\CMMC-local\tls\localhost.pem` y `localhost.key`. Podés indicar otras rutas con `CMMC_TLS_CERT` y `CMMC_TLS_KEY`. Si la API presenta un certificado diferente, configura `CMMC_API_CA` con el PEM público que lo valida. Esa confianza adicional se limita a los procesos Node de CMMC.
+
+Abre [Angular HTTPS](https://localhost:4200/ingresar). El puerto 4200 sirve TLS. Una URL anterior que empiece con `http://` debe abrirse con `https://`. Para iniciar Express desde el mismo directorio, ejecuta `npm run build` y `npm run serve:ssr:cmmcFrontend` y usa [Express HTTPS](https://localhost:4000/ingresar). Ambos frontends envían `/api` a [API HTTPS](https://localhost:7268/health/ready). [Frontend](FRONTEND.md)
