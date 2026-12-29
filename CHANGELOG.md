@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Se incorporaron Npgsql 11 y migraciones independientes para PostgreSQL. SQL Server conserva su historial y sigue como proveedor local.
+- Se prepararon una imagen Linux de ASP.NET Core, un proxy HTTPS para Angular y un flujo de promoción de tres ambientes con migración condicionada a la revisión del SQL.
+- El backend admite certificados por ambiente, claves protegidas en PostgreSQL, límites de autenticación compartidos y alta explícita de las cuentas iniciales.
+- Se actualizaron los paquetes Microsoft afectados por avisos de seguridad a 11.0.1. [Validación y pendientes](docs/DEPLOYMENT.md)
+
 ## 2026-12-09
 
 ### Mensajes de inicio de sesión

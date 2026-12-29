@@ -11,6 +11,15 @@ public sealed class SecurityWrite(CmmcDbContext db)
         var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            if (db.Database.IsNpgsql())
+            {
+                await db.Database.ExecuteSqlRawAsync("""
+                    SET LOCAL lock_timeout = '10s';
+                    SELECT pg_advisory_xact_lock(1129139523, 1);
+                    """, cancellationToken);
+                return transaction;
+            }
+
             await db.Database.ExecuteSqlRawAsync("""
                 DECLARE @result int;
                 EXEC @result = sys.sp_getapplock

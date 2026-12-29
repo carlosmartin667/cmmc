@@ -13,8 +13,10 @@ internal sealed class JwtTokens(IConfiguration configuration, TimeProvider clock
 {
     private readonly string issuer = configuration["Security:Jwt:Issuer"] ?? "https://cmmc.local";
     private readonly string audience = configuration["Security:Jwt:Audience"] ?? "cmmc-api";
-    private readonly X509Certificate2? active = FindCertificate(configuration["Security:Jwt:CertificateThumbprint"], signing: true);
-    private readonly X509Certificate2? previous = FindCertificate(configuration["Security:Jwt:PreviousThumbprint"], signing: false);
+    private readonly X509Certificate2? active = LoadCertificate(configuration["Security:Jwt:CertificateBase64"], true)
+        ?? FindCertificate(configuration["Security:Jwt:CertificateThumbprint"], signing: true);
+    private readonly X509Certificate2? previous = LoadCertificate(configuration["Security:Jwt:PreviousCertificateBase64"], false)
+        ?? FindCertificate(configuration["Security:Jwt:PreviousThumbprint"], signing: false);
     private readonly JsonWebTokenHandler handler = new();
 
     public bool IsReady => active is not null;
@@ -74,6 +76,20 @@ internal sealed class JwtTokens(IConfiguration configuration, TimeProvider clock
         .Select(SigningKey);
 
     private static X509SecurityKey SigningKey(X509Certificate2 certificate) => new(certificate) { KeyId = certificate.Thumbprint };
+
+    internal static X509Certificate2? LoadCertificate(string? encoded, bool signing)
+    {
+        if (string.IsNullOrWhiteSpace(encoded)) return null;
+        var bytes = Convert.FromBase64String(encoded);
+        var certificate = signing
+            ? X509CertificateLoader.LoadPkcs12(bytes, null, X509KeyStorageFlags.EphemeralKeySet)
+            : X509CertificateLoader.LoadCertificate(bytes);
+        using var rsa = certificate.GetRSAPublicKey();
+        if (certificate.NotBefore.ToUniversalTime() <= DateTime.UtcNow && certificate.NotAfter.ToUniversalTime() > DateTime.UtcNow
+            && (!signing || certificate.HasPrivateKey) && rsa?.KeySize >= 3072) return certificate;
+        certificate.Dispose();
+        throw new InvalidOperationException("Certificado RSA incompatible o fuera de vigencia.");
+    }
 
     private static X509Certificate2? FindCertificate(string? thumbprint, bool signing)
     {

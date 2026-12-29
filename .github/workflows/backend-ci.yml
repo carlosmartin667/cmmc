@@ -1,10 +1,7 @@
 name: Backend CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
     inputs:
       sonar:
@@ -34,8 +31,37 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore CMMC.slnx
       - run: dotnet build CMMC.slnx --configuration Release --no-restore -warnaserror -p:RunAnalyzers=true
-      - run: dotnet test CMMC.slnx --configuration Release --no-build --no-restore
+      - run: dotnet test CMMC.slnx --configuration Release --no-build --no-restore --collect:"Code Coverage"
       - run: dotnet format CMMC.slnx --verify-no-changes --no-restore
+      - name: Modelos y scripts independientes
+        run: |
+          dotnet tool restore
+          for context in CmmcDbContext PostgresContext; do
+            options=(--configuration Release --no-build --project CMMC.Infrastructure --startup-project CMMC.API --context "$context")
+            dotnet ef migrations has-pending-model-changes "${options[@]}"
+            dotnet ef migrations script --idempotent "${options[@]}" --output "$RUNNER_TEMP/$context.sql"
+            test -s "$RUNNER_TEMP/$context.sql"
+          done
+      - name: Validar dos aplicaciones del SQL de EF sobre PostgreSQL aislado
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          pg=$(docker run --detach --rm --network none -e POSTGRES_PASSWORD postgres:18)
+          trap 'docker stop "$pg"' EXIT
+          for attempt in {1..30}; do
+            docker exec "$pg" pg_isready -h 127.0.0.1 -U postgres && break
+            sleep 1
+          done
+          for pass in 1 2; do
+            docker exec -i "$pg" psql -v ON_ERROR_STOP=1 -U postgres < "$RUNNER_TEMP/PostgresContext.sql"
+          done
+          docker exec "$pg" psql -U postgres -c 'SELECT "MigrationId" FROM "__EFMigrationsHistory"'
+      - name: Construcción y liveness del contenedor
+        run: |
+          docker build --tag cmmc-ci .
+          id=$(docker run --rm --detach --publish 127.0.0.1::8080 cmmc-ci)
+          trap 'docker stop "$id"' EXIT
+          port=$(docker port "$id" 8080/tcp | cut -d: -f2)
+          curl --fail --retry 8 --retry-connrefused --retry-delay 2 "http://127.0.0.1:$port/health/live"
       - name: Auditoría de NuGet
         run: |
           dotnet package list --project CMMC.slnx --vulnerable --include-transitive --format json > "$RUNNER_TEMP/nuget-audit.json"

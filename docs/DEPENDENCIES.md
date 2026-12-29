@@ -31,14 +31,18 @@ Node.js 26.13.1, TypeScript 6.0.3 y RxJS 7.8.2 cumplen los intervalos publicados
 
 | Paquete | Versión | Relación y uso |
 |---|---|---|
-| `Microsoft.AspNetCore.OpenApi` | 11.0.0 | Directo, generación y publicación de OpenAPI |
+| `Microsoft.AspNetCore.OpenApi` | 11.0.1 | Directo, generación y publicación de OpenAPI |
 | `Microsoft.OpenApi` | 3.11.0 | Transitivo, modelo y serialización del documento |
 | `Swashbuckle.AspNetCore.SwaggerUI` | 11.0.1 | Directo, middleware de Swagger UI para .NET 11 |
-| `Microsoft.AspNetCore.Authentication.JwtBearer` | 11.0.0 | Directo en API, validación de JWT Bearer |
-| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 11.0.0 | Directo en Infrastructure, cuentas y almacenes Identity |
-| `Microsoft.EntityFrameworkCore.SqlServer` | 11.0.0 | Directo en Infrastructure, proveedor oficial de persistencia |
-| `Microsoft.EntityFrameworkCore.Design` | 11.0.0 | Directo y privado en API, soporte de diseño de EF |
-| `Microsoft.Data.SqlClient` | 7.1.1 | Transitivo, cliente de SQL Server |
+| `Microsoft.AspNetCore.Authentication.JwtBearer` | 11.0.1 | Directo en API, validación de JWT Bearer |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | 11.0.1 | Directo en Infrastructure, cuentas y almacenes Identity |
+| `Microsoft.EntityFrameworkCore.SqlServer` | 11.0.1 | Directo en Infrastructure, proveedor oficial de persistencia |
+| `Microsoft.EntityFrameworkCore.Design` | 11.0.1 | Directo y privado en API, soporte de diseño de EF |
+| `Microsoft.Data.SqlClient` | 7.1.2 | Transitivo, cliente de SQL Server |
+| `Serilog.AspNetCore` | 11.0.1 | Integración de ILogger con consola JSON en Vercel |
+| `Npgsql.EntityFrameworkCore.PostgreSQL` | 11.0.0 | Proveedor estable EF Core 11 para PostgreSQL |
+| `Microsoft.AspNetCore.DataProtection.EntityFrameworkCore` | 11.0.1 | Persistencia del anillo de claves en el modelo PostgreSQL |
+| `Microsoft.Bcl.Cryptography` | 11.0.1 | Referencia privada para mantener el parche de seguridad |
 | `dotnet-ef` | 11.0.0 | Herramienta local declarada en el manifiesto, para inspección y migraciones |
 
 ASP.NET Core genera OpenAPI y el paquete Swagger UI aporta la interfaz. EF Core permite conectar con el motor y preparar migraciones para entidades futuras. SonarScanner CLI y SonarScanner para .NET se ejecutan como herramientas de análisis separadas del runtime de CMMC. [Análisis local](SONARQUBE.md)

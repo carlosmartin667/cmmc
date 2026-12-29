@@ -4,9 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CMMC.Infrastructure.SqlServer;
 
-public sealed class CmmcDbContext(DbContextOptions<CmmcDbContext> options)
-    : IdentityDbContext<CmmcUser, CmmcRole, Guid>(options)
+public class CmmcDbContext : IdentityDbContext<CmmcUser, CmmcRole, Guid>
 {
+    public CmmcDbContext(DbContextOptions<CmmcDbContext> options) : base(options) { }
+    protected CmmcDbContext(DbContextOptions options) : base(options) { }
+
     public DbSet<Permission> Permissions => Set<Permission>();
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
     public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
@@ -20,6 +22,6 @@ public sealed class CmmcDbContext(DbContextOptions<CmmcDbContext> options)
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        SecurityMappings.Configure(builder);
+        SecurityMappings.Configure(builder, Database.IsNpgsql());
     }
 }

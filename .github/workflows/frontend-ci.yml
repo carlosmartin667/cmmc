@@ -1,10 +1,7 @@
 name: Frontend CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
     inputs:
       sonar:
@@ -39,6 +36,8 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage
       - run: npm run build
+      - run: node --check 'api/[...path].mjs'
+      - run: test -s dist/cmmcFrontend/browser/index.csr.html
       - run: npm audit --audit-level=low
       - name: Validar configuración de SonarQube
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.sonar && vars.SONAR_ANALYSIS_ENABLED == 'true'

@@ -1,10 +1,25 @@
 # SonarQube
 
+## Preparación de Vercel y PostgreSQL
+
+Se analizaron los archivos locales sobre `2278fc3` con el Quality Gate existente. El código nuevo corresponde a la referencia configurada en cada proyecto y puede incluir trabajo anterior. El análisis no representa una ejecución de GitHub Actions.
+
+| Proyecto | Gate | Cobertura nueva | Líneas nuevas cubiertas | Ramas nuevas cubiertas | Cobertura global |
+|---|---|---|---|---|---|
+| cmmc-frontend | Aprobado | 97,0 % | 97,6 % | 96,1 % | 26,9 % |
+| cmmc-backend | Aprobado | 96,1 % | 96,1 % | Sin métrica | 96,2 % |
+
+Ambos informes registraron cero bugs, vulnerabilidades, hallazgos nuevos y hotspots, con duplicación del 0 %. La importación de cobertura XML de .NET no informó cobertura de ramas, por lo que el objetivo de ramas del backend sigue sin verificar.
+
+El frontend incorpora LCOV de las dos pruebas versionadas y de escenarios auxiliares de ingreso y proxy. Se ejecutaron nueve pruebas Angular en una copia temporal, incluidas las dos existentes, y nueve de Node con el transporte HTTPS simulado. El backend combina capturas de dotnet-coverage de procesos reales de EF, inicialización, HTTP sobre PostgreSQL temporal con rol restringido, validaciones de configuración y endpoints locales de SQL Server. No se modificaron suites ni umbrales. Los archivos auxiliares son temporales y la CI por sí sola no reproduce estos porcentajes.
+
+## Servidor y proyectos
+
 Servidor local verificado **26.9.0.129388**, edición Community Build. El MCP **1.26.0.4269** del equipo se usa para consultar proyectos, medidas, hallazgos y puertas. Los perfiles C#, TypeScript, JavaScript, CSS y HTML y el Quality Gate predeterminado son **Sonar way**.
 
 | Proyecto | Fuentes | Escáner |
 |---|---|---|
-| [cmmc-frontend](http://localhost:9000/dashboard?id=cmmc-frontend) | TypeScript, plantillas y Sass bajo `frontend/cmmcFrontend/src` | SonarScanner CLI **8.5.0.16571** |
+| [cmmc-frontend](http://localhost:9000/dashboard?id=cmmc-frontend) | TypeScript, plantillas y Sass en `src` y proxy JavaScript en `api` | SonarScanner CLI **8.5.0.16571** |
 | [cmmc-backend](http://localhost:9000/dashboard?id=cmmc-backend) | C# de los proyectos de `backend/cmmcBackend` | SonarScanner para .NET **11.3.0** |
 
 Los análisis excluyen salidas, cachés, dependencias y la copia upstream de Tabler. La cobertura Angular se importa desde el LCOV de Vitest. No hay suites .NET en la solución actual. La edición local permite dos proyectos independientes para separar perfiles, cobertura y métricas de lenguajes distintos.

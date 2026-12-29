@@ -49,6 +49,7 @@ Thumbs.db
 *~
 
 # Secretos y configuración local
+.vercel/
 .env
 .env.*
 !.env.example

@@ -1,5 +1,5 @@
 <div class="page-heading">
-  <div><h1>Estado del sistema</h1><p>Comprobación en tiempo real de la API y SQL Server.</p></div>
+  <div><h1>Estado del sistema</h1><p>Comprobación en tiempo real de la API y la base de datos.</p></div>
   <div class="page-actions">
     @if (monitor.loading()) {
       <button class="btn btn-outline-secondary" type="button" (click)="monitor.cancel()">Cancelar</button>
@@ -30,7 +30,7 @@
       </div>
     } @else if (result.database === 'unavailable') {
       <div class="alert alert-warning status-alert" role="alert">
-        <app-icon name="database" /><div><strong>SQL Server no disponible</strong><p>La API respondió, pero no pudo conectarse a cmmcDB.</p></div>
+        <app-icon name="database" /><div><strong>Base de datos no disponible</strong><p>La API respondió, pero falló la conexión con la base de datos.</p></div>
       </div>
     }
   }

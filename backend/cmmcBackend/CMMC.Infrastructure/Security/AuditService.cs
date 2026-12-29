@@ -142,8 +142,8 @@ public sealed class AuditReader(CmmcDbContext db, SecurityDirectory directory)
         if (!string.IsNullOrWhiteSpace(filter.Module)) rows = rows.Where(x => x.Module == filter.Module);
         if (!string.IsNullOrWhiteSpace(filter.Action)) rows = rows.Where(x => x.Action == filter.Action);
         if (!string.IsNullOrWhiteSpace(filter.Result)) rows = rows.Where(x => x.Result == filter.Result);
-        if (filter.From is not null) rows = rows.Where(x => x.CreatedAtUtc >= filter.From);
-        if (filter.To is not null) rows = rows.Where(x => x.CreatedAtUtc <= filter.To);
+        if (filter.From is { } from) rows = rows.Where(x => x.CreatedAtUtc >= from.ToUniversalTime());
+        if (filter.To is { } to) rows = rows.Where(x => x.CreatedAtUtc <= to.ToUniversalTime());
         if (!string.IsNullOrWhiteSpace(filter.Search))
         {
             rows = rows.Where(x => x.Description.Contains(filter.Search) ||

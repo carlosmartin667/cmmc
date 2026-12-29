@@ -1,6 +1,12 @@
 # Integración continua
 
-GitHub Actions ejecuta `Frontend CI` y `Backend CI` con un push a `main`, en pull requests hacia `main` y mediante ejecución manual. Las acciones se fijan a commits verificados. Los jobs alojados tienen acceso de lectura al código, trabajan con credenciales de checkout no persistentes y tienen tiempo límite.
+El flujo local [CMMC](../.github/workflows/cmmc.yml) llama a Frontend CI y Backend CI en pushes y PR hacia dev, homo y main. Los jobs usan permisos de lectura, checkout sin persistencia y tiempos máximos. Los PR ejecutan validaciones sin secretos de despliegue. Los workflows reutilizables conservan su ejecución manual de validación.
+
+El backend verifica los dos modelos, genera scripts idempotentes, aplica dos veces el de PostgreSQL en un contenedor aislado y prueba la imagen Linux. El frontend verifica también la función de proxy y el índice CSR. Las auditorías de dependencias bloquean la entrega si detectan vulnerabilidades.
+
+Tras las tres validaciones, cada push comprueba que el Environment de su rama tenga CMMC_DEPLOY_ENABLED en false. El flujo carece de pasos de publicación, inicialización y migración remota. Las migraciones y la habilitación de la entrega requieren autorización y una revisión del workflow. [Variables](ENVIRONMENTS.md) · [Promoción y pruebas](DEPLOYMENT.md)
+
+En la revisión publicada `2278fc3`, [Frontend CI](https://github.com/carlosmartin667/cmmc/actions/runs/52564046761) pasó y [Backend CI](https://github.com/carlosmartin667/cmmc/actions/runs/52564046922) falló por avisos de NuGet. La corrección de paquetes y el flujo nuevo solo tienen validación local.
 
 La validación habitual se realiza localmente. Cualquier escritura en Git o GitHub y cualquier disparo manual de workflows requieren autorización expresa para la tarea. [Reglas de Git y GitHub](../AGENTS.md#git-y-github)
 

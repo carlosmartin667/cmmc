@@ -1,5 +1,7 @@
 # API, OpenAPI y Swagger
 
+En Vercel se mantienen live y ready. Los endpoints de aplicación exigen el proxy autenticado y los privados requieren JWT y autorización. Swagger, OpenAPI y la redirección inicial solo están habilitados en Development local. [Seguridad](SECURITY.md)
+
 | Método y ruta | Respuesta en desarrollo |
 |---|---|
 | `GET /api/system/status` | `200` con el estado de la API, la base y el sistema para una sesión con `SystemStatus.Read` |

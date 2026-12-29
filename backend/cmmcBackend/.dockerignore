@@ -1,0 +1,9 @@
+**
+!CMMC.*/
+!CMMC.*/**/*.cs
+!CMMC.*/*.csproj
+!CMMC.API/appsettings.json
+**/obj/
+**/bin/
+**/.vs/
+**/*.user

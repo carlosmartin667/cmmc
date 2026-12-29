@@ -1,5 +1,9 @@
 # Modelo SQL de seguridad
 
+En PostgreSQL, `20261229165022_InitialPostgres` agrega al modelo común el anillo cifrado de Data Protection en `DataProtectionKeys` y el contador por cliente y minuto en `AuthWindow`. En PostgreSQL 17 temporal se verificaron 19 tablas contando `__EFMigrationsHistory`, 42 índices y 20 claves foráneas. La jerarquía usa la autorreferencia de usuarios. La auditoría conserva eventos y audiencias por separado. [Diferencias de tipos y restricciones](MULTI-DATABASE.md)
+
+## SQL Server local
+
 `CmmcDbContext` extiende el contexto de Identity con claves `Guid`. La migración `20261206011148_IdentityAndSecurity` quedó registrada en `cmmcDB`. La inspección posterior confirmó 17 tablas, 17 claves primarias, 20 claves foráneas habilitadas y 39 índices.
 
 | Tablas | Modelo |

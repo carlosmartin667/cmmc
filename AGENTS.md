@@ -5,7 +5,8 @@
 - Mantén Angular 22 y .NET 11. Solicita autorización expresa antes de cambiar cualquiera de esas versiones principales.
 - Prioriza la documentación oficial y verifica las versiones contra los manifiestos y las herramientas instaladas.
 - Mantén una arquitectura limpia, modular, mantenible y escalable. Trabaja dentro de los límites descritos en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- Mantén el acceso limitado al entorno local de desarrollo. Trata el despliegue público como trabajo independiente.
+- El desarrollo es local por defecto. El despliegue autorizado de CMMC usa Vercel Hobby y Neon Free, con ambientes aislados. Detén cualquier paso que requiera tarjeta, facturación o plan de pago.
+- Conserva EF Core 11, SQL Server local y PostgreSQL remoto. Genera y revisa por separado las migraciones de los dos contextos. [Migraciones](docs/MIGRATIONS.md)
 - Protege los nuevos endpoints con JWT y valida permisos, estado de sesión y alcance en el backend. Aplica el alcance antes de filtrar, paginar, contar o exportar.
 - Registra las acciones relevantes mediante `IAuditService`. Guarda solo campos permitidos y correlaciona la auditoría con el logging técnico. [Auditoría](docs/AUDIT.md)
 - Evita dependencias innecesarias. Justifica cualquier herramienta de terceros y solicita autorización antes de introducirla.
@@ -21,6 +22,8 @@
 - Preserva las suites de pruebas existentes. Solicita autorización antes de modificarlas o eliminarlas.
 
 ## Git y GitHub
+
+- Antes de pedir autorización, presenta las diferencias pendientes y las ramas de destino. La promoción sigue `dev → homo → main`. Solo un push autorizado puede activar el despliegue automatizado de su ambiente. La existencia del pipeline no otorga autorización para escribir en Git o GitHub.
 
 - Utiliza Git local y GitHub en modo de solo lectura durante el desarrollo y la validación. Puedes consultar el estado, las diferencias, el historial, las ramas y los remotos.
 - Conserva los cambios locales existentes. Al terminar, deja tus cambios locales sin commits ni publicaciones, informa el resultado y espera autorización expresa para cualquier escritura en Git o GitHub.

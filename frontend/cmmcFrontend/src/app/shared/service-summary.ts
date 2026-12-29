@@ -33,6 +33,6 @@ export class ServiceSummary {
   }> = [
     { key: 'overall', label: 'Sistema', detail: 'Disponibilidad general', icon: 'activity' },
     { key: 'api', label: 'API', detail: 'Servicio ASP.NET Core', icon: 'server' },
-    { key: 'database', label: 'SQL Server', detail: 'Base de datos cmmcDB', icon: 'database' },
+    { key: 'database', label: 'Base de datos', detail: 'Conexión de CMMC', icon: 'database' },
   ];
 }

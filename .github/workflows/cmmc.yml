@@ -1,0 +1,47 @@
+name: CMMC
+
+on:
+  push:
+    branches: [dev, homo, main]
+  pull_request:
+    branches: [dev, homo, main]
+
+permissions:
+  contents: read
+
+jobs:
+  promotion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar origen de la promoción
+        if: github.event_name == 'pull_request'
+        env:
+          SOURCE: ${{ github.head_ref }}
+          TARGET: ${{ github.base_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          case "$TARGET" in
+            dev) exit 0 ;;
+            homo) test "$SAME_REPO" = true && test "$SOURCE" = dev || exit 1 ;;
+            main) test "$SAME_REPO" = true && test "$SOURCE" = homo || exit 1 ;;
+            *) exit 1 ;;
+          esac
+  frontend:
+    uses: ./.github/workflows/frontend-ci.yml
+  backend:
+    uses: ./.github/workflows/backend-ci.yml
+  environment:
+    needs: [promotion, frontend, backend]
+    if: github.event_name == 'push' && github.repository == 'carlosmartin667/cmmc'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: ${{ github.ref_name == 'main' && 'Production' || github.ref_name == 'homo' && 'Homologacion' || 'Development' }}
+      deployment: false
+    steps:
+      - name: Verificar el bloqueo de entrega
+        env:
+          DEPLOY_ENABLED: ${{ vars.CMMC_DEPLOY_ENABLED }}
+        run: |
+          test "$DEPLOY_ENABLED" = false
+          echo "CI completada. Entrega y cambios de esquema remoto suspendidos." >> "$GITHUB_STEP_SUMMARY"

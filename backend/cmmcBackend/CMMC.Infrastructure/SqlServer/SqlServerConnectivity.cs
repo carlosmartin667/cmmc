@@ -17,11 +17,19 @@ internal sealed partial class SqlServerConnectivity(
         }
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(4));
+        var postgres = context.Database.IsNpgsql();
+        timeout.CancelAfter(TimeSpan.FromSeconds(postgres ? 12 : 4));
 
         try
         {
             var connected = await context.Database.CanConnectAsync(timeout.Token);
+            if (!connected && postgres)
+            {
+                await Task.Delay(400, timeout.Token);
+                connected = await context.Database.CanConnectAsync(timeout.Token);
+            }
+            if (connected && postgres)
+                connected = !(await context.Database.GetPendingMigrationsAsync(timeout.Token)).Any();
             cancellationToken.ThrowIfCancellationRequested();
             if (!connected)
             {

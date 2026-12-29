@@ -5,20 +5,25 @@ namespace CMMC.Infrastructure.Security;
 
 internal static class SecurityMappings
 {
-    public static void Configure(ModelBuilder model)
+    public static void Configure(ModelBuilder model, bool postgres)
     {
         var user = model.Entity<CmmcUser>();
         user.Property(x => x.FirstName).HasMaxLength(80);
         user.Property(x => x.LastName).HasMaxLength(80);
-        user.HasIndex(x => x.NormalizedEmail).IsUnique().HasFilter("[NormalizedEmail] IS NOT NULL").HasDatabaseName("EmailIndex");
+        user.HasIndex(x => x.NormalizedEmail).IsUnique()
+            .HasFilter(postgres ? "\"NormalizedEmail\" IS NOT NULL" : "[NormalizedEmail] IS NOT NULL")
+            .HasDatabaseName("EmailIndex");
         user.HasOne<CmmcUser>().WithMany().HasForeignKey(x => x.ManagerUserId).OnDelete(DeleteBehavior.NoAction);
         user.HasOne<CmmcUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.NoAction);
         user.HasOne<CmmcUser>().WithMany().HasForeignKey(x => x.UpdatedByUserId).OnDelete(DeleteBehavior.NoAction);
-        user.ToTable(t => t.HasCheckConstraint("CK_User_Manager", "[ManagerUserId] IS NULL OR [ManagerUserId] <> [Id]"));
+        user.ToTable(t => t.HasCheckConstraint("CK_User_Manager", postgres
+            ? "\"ManagerUserId\" IS NULL OR \"ManagerUserId\" <> \"Id\""
+            : "[ManagerUserId] IS NULL OR [ManagerUserId] <> [Id]"));
 
         var role = model.Entity<CmmcRole>();
         role.Property(x => x.DisplayName).HasMaxLength(80);
-        role.ToTable(t => t.HasCheckConstraint("CK_Role_Level", "[Level] BETWEEN 1 AND 9999"));
+        role.ToTable(t => t.HasCheckConstraint("CK_Role_Level", postgres
+            ? "\"Level\" BETWEEN 1 AND 9999" : "[Level] BETWEEN 1 AND 9999"));
         var login = model.Entity<IdentityUserLogin<Guid>>();
         login.Property(x => x.LoginProvider).HasMaxLength(128);
         login.Property(x => x.ProviderKey).HasMaxLength(128);

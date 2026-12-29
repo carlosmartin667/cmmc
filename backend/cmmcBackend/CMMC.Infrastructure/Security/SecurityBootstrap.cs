@@ -1,5 +1,6 @@
 using CMMC.Application.Security;
 using CMMC.Domain.Security;
+using CMMC.Infrastructure.PostgreSql;
 using CMMC.Infrastructure.SqlServer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,10 @@ public sealed class SecurityBootstrap(CmmcDbContext db, RoleManager<CmmcRole> ro
     public async Task SeedAsync(CancellationToken ct)
     {
         await using var transaction = await writes.BeginAsync(ct);
+        var branch = configuration["Deployment:Branch"];
+        var fixtures = branch is "dev" or "homo" && db.Database.IsNpgsql();
+        if (fixtures && db.Database.GetDbConnection().Database != DatabaseConfiguration.ExpectedDatabase(branch))
+            throw new InvalidOperationException("Base incorrecta para usuarios de prueba.");
         var existing = await db.Permissions.Select(x => x.Code).ToArrayAsync(ct);
         db.Permissions.AddRange(PermissionCatalog.All.Except(existing, StringComparer.Ordinal).Select(x => new Permission { Code = x }));
         foreach (var definition in Definitions())
@@ -31,7 +36,11 @@ public sealed class SecurityBootstrap(CmmcDbContext db, RoleManager<CmmcRole> ro
         }
 
         var members = await users.GetUsersInRoleAsync(BuiltInRoles.SuperAdmin);
-        if (members.Count == 0)
+        if (fixtures)
+        {
+            await SeedTestAccountsAsync(ct);
+        }
+        else if (members.Count == 0)
         {
             var settings = configuration.GetSection("Security:Bootstrap");
             var userName = settings["UserName"];
@@ -59,6 +68,47 @@ public sealed class SecurityBootstrap(CmmcDbContext db, RoleManager<CmmcRole> ro
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+    }
+
+    private async Task SeedTestAccountsAsync(CancellationToken ct)
+    {
+        foreach (var suffix in new[] { "01", "02" })
+        {
+            var root = await CreateTestAccountAsync("superadmin" + suffix, BuiltInRoles.SuperAdmin, null, ct);
+            var admin = await CreateTestAccountAsync("admin" + suffix, "ADMIN", root, ct);
+            var supervisor = await CreateTestAccountAsync("supervisor" + suffix, "SUPERVISOR", admin, ct);
+            await CreateTestAccountAsync("operador" + suffix, "OPERATOR", supervisor, ct);
+            await CreateTestAccountAsync("consulta" + suffix, "VIEWER", supervisor, ct);
+        }
+    }
+
+    private async Task<Guid> CreateTestAccountAsync(string name, string role, Guid? manager, CancellationToken ct)
+    {
+        var existing = await users.FindByNameAsync(name);
+        if (existing is not null)
+        {
+            if (existing.ManagerUserId != manager || !await users.IsInRoleAsync(existing, role))
+                throw new InvalidOperationException("La cuenta existente requiere revisión de rol o jerarquía.");
+            return existing.Id;
+        }
+
+        var password = configuration[$"Security:Bootstrap:Accounts:{name}"]
+            ?? throw new InvalidOperationException("Falta una credencial inicial de prueba.");
+        var user = new CmmcUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = name,
+            Email = $"{name}@cmmc.test",
+            FirstName = "Prueba",
+            LastName = name,
+            ManagerUserId = manager,
+            MustChangePassword = true,
+            CreatedAtUtc = clock.GetUtcNow()
+        };
+        IdentityService.DemandIdentity(await users.CreateAsync(user, password));
+        IdentityService.DemandIdentity(await users.AddToRoleAsync(user, role));
+        await audit.RecordAsync(new("Administration", "Users", "Bootstrapped", 201, user.Id), ct);
+        return user.Id;
     }
 
     private static RoleDefinition[] Definitions()

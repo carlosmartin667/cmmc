@@ -1,18 +1,18 @@
 <div class="page-heading">
-  <div><h1>Panel de control</h1><p>Centro de operaciones del entorno de desarrollo.</p></div>
+  <div><h1>Panel de control</h1><p>Centro de operaciones de CMMC.</p></div>
 </div>
 
 @if (permissions.allows('SystemStatus.Read')) {
 <section class="monitor-hero" aria-labelledby="monitor-title">
   <div class="monitor-copy">
     <h2 id="monitor-title">Monitor de servicios</h2>
-    <p>Comprueba la comunicación entre la aplicación, la API y SQL Server en el entorno local.</p>
+    <p>Comprueba la comunicación entre la aplicación, la API y la base de datos.</p>
     <a routerLink="/estado">Abrir comprobaciones <app-icon name="arrow-right" /></a>
   </div>
   <ol class="service-flow" aria-label="Servicios supervisados">
     <li><span><app-icon name="device-desktop" /></span>Angular</li>
     <li><span><app-icon name="server" /></span>API .NET</li>
-    <li><span><app-icon name="database" /></span>SQL Server</li>
+    <li><span><app-icon name="database" /></span>Base de datos</li>
   </ol>
 </section>
 
