@@ -18,8 +18,8 @@ if (
   throw new Error("Evento o revisión incompatible.");
 }
 for (const key of [
-  "VERCEL_TOKEN",
-  "VERCEL_ORG_ID",
+  "VERCEL_FRONTEND_TOKEN",
+  "VERCEL_BACKEND_TOKEN",
   "BACKEND_ID",
   "FRONTEND_ID",
   "BACKEND_ALIAS",
@@ -37,15 +37,18 @@ function host(value) {
   return "https://" + value;
 }
 
-async function vercel(path, body) {
+async function vercel(project, path, body) {
+  if (project !== env.BACKEND_ID && project !== env.FRONTEND_ID) {
+    throw new Error("Proyecto fuera del alcance de Development");
+  }
+  const token = project === env.BACKEND_ID ? env.VERCEL_BACKEND_TOKEN : env.VERCEL_FRONTEND_TOKEN;
   const url = new URL(path, "https://api.vercel.com");
-  url.searchParams.set("teamId", env.VERCEL_ORG_ID);
   const res = await fetch(url, {
     method: body ? "POST" : "GET",
     redirect: "error",
     signal: AbortSignal.timeout(30000),
     headers: {
-      Authorization: "Bearer " + env.VERCEL_TOKEN,
+      Authorization: "Bearer " + token,
       "Content-Type": "application/json",
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -56,7 +59,7 @@ async function vercel(path, body) {
 
 async function deploy(name, project) {
   console.log("Compilando", name, sha);
-  const build = await vercel("/v13/deployments", {
+  const build = await vercel(project, "/v13/deployments", {
     name,
     project,
     gitSource: { type: "github", repoId: repository, ref: branch, sha },
@@ -69,7 +72,7 @@ async function deploy(name, project) {
   if (!/^dpl_[a-zA-Z0-9]+$/.test(build.id))
     throw new Error("Identificador de entrega inesperado");
   for (let i = 0; i < 120; i++) {
-    const result = await vercel("/v13/deployments/" + build.id);
+    const result = await vercel(project, "/v13/deployments/" + build.id);
     if (result.readyState === "READY") {
       if (
         result.projectId !== project ||
@@ -107,11 +110,12 @@ async function check(origin, path, bypass, expected = 200) {
 async function publish(deployment, alias) {
   if (production) {
     await vercel(
+      deployment.projectId,
       "/v10/projects/" + deployment.projectId + "/promote/" + deployment.id,
       {},
     );
   } else {
-    await vercel("/v2/deployments/" + deployment.id + "/aliases", { alias });
+    await vercel(deployment.projectId, "/v2/deployments/" + deployment.id + "/aliases", { alias });
   }
 }
 
