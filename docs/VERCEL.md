@@ -5,10 +5,10 @@ Los proyectos se crearon con región iad1 y protección estándar de Preview. [C
 | Proyecto | Root Directory del proyecto | Configuración |
 |---|---|---|
 | cmmc-backend | backend/cmmcBackend | Dockerfile, PORT 8080, ASP.NET Core 11 |
-| cmmc-frontend | frontend/cmmcFrontend | Node 26.x, npm ci, npm run build, dist/cmmcFrontend/browser |
+| cmmc-frontend | frontend/cmmcFrontend | Node 26.x, npm ci, node build-vercel.mjs, dist/cmmcFrontend/browser |
 
-La CLI se ejecuta desde la raíz del repositorio. Cada proyecto aplica su propio subdirectorio. El bloqueo adicional de builds Git se configura en el panel para cubrir también las ramas que aún carecen de configuración de Vercel. Los dos `vercel.json` desactivan despliegues Git nativos. [La CLI](https://vercel.com/docs/cli/deploy) transmite la referencia y SHA de GitHub. La integración Git es necesaria para asignaciones Preview por rama en estos proyectos. No definir secretos Preview generales.
+Ambos proyectos se vincularon a GitHub. Los dos `vercel.json` desactivan las entregas Git automáticas. La API REST de Vercel recibe la revisión verificada desde [GitHub Actions](CI-CD.md). Cada proyecto aplica su subdirectorio. Mantener las credenciales de Preview limitadas a la rama y verificar que un push no dispare una segunda compilación.
 
-Solo se prerenderiza ingresar. Las rutas privadas usan `index.csr.html`, lazy loading y respuestas sin caché. Express permanece disponible localmente. La función Node de `api/` reenvía por HTTPS a la URL de la revisión verificada. [Contrato de seguridad](SECURITY.md)
+La interfaz usa `node build-vercel.mjs` en Vercel. Para dev toma el origen público de los enlaces Swagger y OpenAPI de la variable del backend. La navegación a páginas privadas usa el índice CSR. El proxy del frontend se dirige al alias HTTPS verificado del backend. [Seguridad](SECURITY.md)
 
-El [script](../scripts/deploy-vercel.sh) comprueba live, ready, rutas Angular y 401 anónimo antes de asignar alias. Para producción usa `--prod --skip-domain` y después `promote`. Comprobar en el panel si Deployment Checks está disponible sin pago antes de habilitarlo. No está configurado. La protección de Preview debe mantenerse incluso al asignar un alias. No publicar un alias que resulte accesible sin autenticación.
+El [script de entrega](../scripts/deploy-vercel.mjs) usa los endpoints de despliegues y alias de Vercel. Las comprobaciones de Preview emplean los secretos de automatización por cabecera. La habilitación de dev requiere revisar los alias en la plataforma, el acceso desde el navegador y el acceso anónimo conforme a la protección activa. Registrar los enlaces solo después de obtener una respuesta válida.

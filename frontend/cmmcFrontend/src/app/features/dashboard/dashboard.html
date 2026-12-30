@@ -45,12 +45,13 @@
     }
   </section>
 
+  @if (urls.swaggerUrl) {
   <section class="card" aria-labelledby="api-links">
     <div class="card-header"><h2 id="api-links" class="card-title">Documentación de la API</h2></div>
     <div class="list-group list-group-flush">
       <a class="list-group-item quick-link" [href]="urls.swaggerUrl" target="_blank" rel="noopener">
         <span class="icon-tile"><app-icon name="book" /></span>
-        <span><strong>Swagger UI</strong><small>Explorar y probar los endpoints</small></span>
+        <span><strong>Swagger UI</strong><small>Explorar los endpoints</small></span>
         <app-icon name="arrow-up-right" />
       </a>
       <a class="list-group-item quick-link" [href]="urls.openApiUrl" target="_blank" rel="noopener">
@@ -60,6 +61,7 @@
       </a>
     </div>
   </section>
+  }
 </div>
 } @else {
   <a class="btn btn-outline-primary" routerLink="/perfil">Mi perfil</a>

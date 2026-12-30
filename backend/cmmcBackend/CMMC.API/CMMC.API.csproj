@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="CMMC.Tests" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
     <ProjectReference Include="../CMMC.Application/CMMC.Application.csproj" />
     <ProjectReference Include="../CMMC.Infrastructure/CMMC.Infrastructure.csproj" />

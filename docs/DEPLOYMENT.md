@@ -1,21 +1,22 @@
 # Estado y despliegue de CMMC
 
-**Preparación de Development.** Sobre la revisión `2278fc3` se prepararon cambios locales. Se crearon [frontend](https://vercel.com/carlosmartin667s-projects/cmmc-frontend) y [backend](https://vercel.com/carlosmartin667s-projects/cmmc-backend) en Hobby y tres [proyectos Neon](https://console.neon.tech/app/org-rapid-leaf-45605744/projects) en Free. No hay URL de aplicación verificada. Las migraciones remotas están aplazadas por decisión del usuario.
+El esquema de Development y las diez cuentas están en Neon. Se verificaron con Kestrel local y el rol de aplicación. Los dos proyectos están vinculados y protegidos en Vercel Hobby. La entrega de esta revisión y las URL de Internet quedan pendientes de validación.
 
 | Ambiente | Rama prevista | Proyecto Neon | Base | Validación remota |
 |---|---|---|---|---|
-| Development | dev | cmmc-dev | cmmcDB_DEV | Pendiente |
-| Homologación | homo | cmmc-homo | cmmcDB_HOMO | Pendiente |
-| Production | main | cmmc-prod | cmmcDB | Pendiente |
+| Development | dev | cmmc-dev | cmmcDB_DEV | EF aplicado, 10 cuentas, API local conectada |
+| Homologación | homo | cmmc-homo | cmmcDB_HOMO | Bloqueado |
+| Production | main | cmmc-prod | cmmcDB | Bloqueado |
 
-## Primera entrega
+## Primera entrega de Development
 
-1. Confirmar [elegibilidad y cuotas](COSTS.md). Revisar las diferencias y [las ramas](BRANCHING.md). Solicitar autorización específica para escribir en Git y GitHub.
-2. Conservar desactivado el despliegue. Preparar la vinculación a GitHub con los despliegues nativos deshabilitados en ambos proyectos. Verificar que la conexión no publique el contenido previo de main. Configurar [variables y restricciones](ENVIRONMENTS.md) y comprobar la protección de Preview sin autenticar.
-3. Una vez reanudadas las migraciones, revisar y aplicar el esquema de dev, habilitar el rol restringido y ejecutar la inicialización explícita. [Neon](NEON.md) · [Migraciones](MIGRATIONS.md)
-4. Revisar el Quality Gate local para la revisión candidata. Incorporar el job de entrega solo con el ambiente listo y la autorización correspondiente. [CI/CD](CI-CD.md) compila y comprueba ambos proyectos en el runner. Si falla una verificación, detener la promoción y consultar [recuperación](ROLLBACK.md).
-5. Verificar la URL inmutable y el alias. Comprobar live y ready en 200, Swagger cerrado y la ruta de ingreso visible. Abrir una ruta privada sin sesión y esperar el ingreso. Con una cuenta autorizada validar cambio obligatorio, sesión, recarga, renovación, permisos, auditoría y cierre. Repetir tras reinicio y comprobar que las otras bases y sesiones permanecen aisladas.
-6. Registrar SHA, ID de migración, URLs, métricas y resultado de cada comprobación. Repetir en homo y finalmente en main, previa aprobación. Nunca usar cuentas de prueba en producción.
+1. Revisar cambios, cuota gratuita y [reglas de publicación](../AGENTS.md). Obtener la autorización para la revisión de dev y las variables de Development.
+2. Verificar [secretos, orígenes y alias](ENVIRONMENTS.md). Mantener desactivados los despliegues nativos por Git. El runner usa la integración Git de los dos proyectos para compilar el mismo SHA.
+3. Registrar los dos análisis de [SonarQube](SONARQUBE.md) para el SHA candidato y aplicar [CI/CD](CI-CD.md). El esquema de [Neon](NEON.md) ya está creado. Los trabajos de entrega consumen el esquema existente.
+4. Comprobar desde Internet la protección de Preview, TLS, live, ready, Swagger, OpenAPI, carga directa de rutas privadas y respuesta 401 a una petición anónima desde el proxy. Registrar las URL verificadas y los identificadores de entrega.
+5. Usar las [diez cuentas](USERS.md) desde el navegador. Verificar el cambio obligatorio, recarga, renovación, cierre, TOTP y recuperación, acceso permitido y denegado según jerarquía, auditoría individual y persistencia tras desplegar de nuevo. Respetar el límite de autenticación y cerrar todas las sesiones de prueba.
+6. Registrar SHA y resultado. Ante un fallo, detener la entrega y seguir [recuperación](ROLLBACK.md). Una promoción a otra rama requiere consentimiento específico.
+
 
 ## Reproducir las validaciones locales
 
@@ -25,16 +26,20 @@ npm ci
 npm run typecheck
 npm run lint
 npm run test:coverage
+node --experimental-test-module-mocks --test tests/proxy.test.mjs tests/server.test.mjs
 npm run build
 npm audit
 Pop-Location
 Push-Location backend/cmmcBackend
 dotnet restore CMMC.slnx
 dotnet build CMMC.slnx -c Release --no-restore -warnaserror
-dotnet test CMMC.slnx -c Release --no-build
+dotnet test CMMC.slnx -c Release --no-build --collect:"XPlat Code Coverage"
 dotnet format CMMC.slnx --verify-no-changes --no-restore
 dotnet package list --project CMMC.slnx --vulnerable --include-transitive
+dotnet tool restore
+docker build --tag cmmc-ci .
+pwsh -NoProfile -File ./CMMC.Tests/ContainerSession.ps1 -Image cmmc-ci
 Pop-Location
 ```
 
-El comando de .NET termina sin descubrir una suite versionada. Las pruebas complementarias de HTTP, PostgreSQL y del proxy se ejecutan fuera del repositorio. [Docker](DOCKER.md) · [SonarQube](SONARQUBE.md) · [Puesta en marcha local](SETUP.md)
+La solución incluye CMMC.Tests. Desde el directorio del backend, con Docker en modo Linux, ejecutar la suite de integración en un proceso PowerShell separado. [Contenedores](DOCKER.md) · [SonarQube](SONARQUBE.md)

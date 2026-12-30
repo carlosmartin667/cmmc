@@ -27,3 +27,8 @@ npm run serve:ssr:cmmcFrontend
 ```
 
 Abre [https://localhost:4000/ingresar](https://localhost:4000/ingresar). Si elegís otro puerto con `PORT`, registra su origen HTTPS exacto en la lista permitida de la API. [Certificados](SETUP.md#frontend) · [Perfiles y CORS](BACKEND.md)
+
+
+## Development en Vercel
+
+El cliente de Angular usa `/api` en su propio origen. La función Node permite solo rutas de la API en el destino HTTPS aprobado. En la compilación de dev [build-vercel.mjs](../frontend/cmmcFrontend/build-vercel.mjs) incorpora el origen de la documentación pública de la API. El panel muestra los enlaces solo si hay un origen. npm start conserva los enlaces al puerto local de Kestrel. [Pruebas](DEPLOYMENT.md) · [Seguridad](SECURITY.md)

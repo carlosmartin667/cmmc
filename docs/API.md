@@ -1,6 +1,6 @@
 # API, OpenAPI y Swagger
 
-En Vercel se mantienen live y ready. Los endpoints de aplicación exigen el proxy autenticado y los privados requieren JWT y autorización. Swagger, OpenAPI y la redirección inicial solo están habilitados en Development local. [Seguridad](SECURITY.md)
+Swagger UI en `/swagger/index.html` y OpenAPI en `/openapi/v1.json` están disponibles en Development local y Preview de dev. Vercel protege el acceso a Preview. Los endpoints de aplicación en la nube requieren el proxy autenticado, además del control de identidad y permisos. Live y ready se atienden directamente en el backend. [Seguridad](SECURITY.md)
 
 | Método y ruta | Respuesta en desarrollo |
 |---|---|

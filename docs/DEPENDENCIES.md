@@ -1,5 +1,10 @@
 # Dependencias
 
+## Pruebas de Development
+
+CMMC.Tests usa el SDK de pruebas de Microsoft para descubrir casos xUnit y el adaptador de Visual Studio para ejecutarlos. La integración de Coverlet recoge las ramas de las pruebas unitarias. Las cuatro referencias se limitan al proyecto de pruebas y aparecen con su versión en [el manifiesto](../backend/cmmcBackend/CMMC.Tests/CMMC.Tests.csproj). El contenedor de la API publica solo el proyecto de aplicación. El proxy y el servidor Express usan node:test. Para la auditoría de npm se actualizó minimatch y su árbol transitivo en el archivo de bloqueo.
+
+
 Las versiones de Angular corresponden a `package-lock.json` (formato 3) tras `npm ci`. Las versiones .NET corresponden al inventario de NuGet del proyecto restaurado.
 
 ## Frontend

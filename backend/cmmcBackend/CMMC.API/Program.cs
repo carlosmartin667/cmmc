@@ -65,9 +65,8 @@ app.UseAuthorization();
 app.MapCmmcAuthentication();
 app.MapCmmcAdministration();
 
-if (app.Environment.IsDevelopment() && app.Configuration["Deployment:Branch"] is null)
+if (CloudHosting.DocumentationEnabled(app.Environment.IsDevelopment(), app.Configuration["Deployment:Branch"]))
 {
-
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {

@@ -2,6 +2,8 @@
 
 SQL Server conserva `20261206011148_IdentityAndSecurity`. PostgreSQL tiene `20261229165022_InitialPostgres`, con el DDL inicial generado por Npgsql dentro de la migración, snapshot y reversión independientes. EF controla historial y transacción. La API no migra al iniciar.
 
+En cmmcDB_DEV se revisó y aplicó la migración inicial del contexto de PostgreSQL. El historial de EF tiene una fila. El rol de servicio solo puede consultar el historial. La validación posterior generó SQL de avance y reversión fuera del repositorio y comprobó que los dos modelos están al día. Las ejecuciones repetidas de CI apuntan a una base temporal.
+
 ## Para un cambio compartido
 
 Modificar las entidades y sus configuraciones. Desde `backend/cmmcBackend` ejecutar con el manifiesto del repositorio. Elegir un nombre nuevo para cada modificación. Omitir los dos comandos add si solo se está validando el modelo.

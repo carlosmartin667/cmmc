@@ -24,5 +24,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public."AspNetUserTokens", public."AspNe
     public."AuthWindow" TO cmmc_api;
 GRANT SELECT ON public."AspNetRoleClaims", public."AspNetUserClaims",
     public."AspNetUserLogins" TO cmmc_api;
-GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO cmmc_api;
+GRANT USAGE ON SEQUENCE public."AuditLogs_Id_seq", public."DataProtectionKeys_Id_seq" TO cmmc_api;
 COMMIT;

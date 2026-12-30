@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## Development en validación
+
+- Se aplicó el esquema EF de PostgreSQL en Neon dev y se verificaron las diez identidades a través de Kestrel local. La autenticación de los cinco roles, TOTP y sesiones persistentes se probaron en PostgreSQL temporal.
+- Se añadieron pruebas .NET, Angular y Node, controles del proxy, documentación para dev y entrega por revisión aprobada. Se actualizó la dependencia transitiva minimatch tras la auditoría de npm.
+- Las comprobaciones remotas y de publicación se registran en [Despliegue](docs/DEPLOYMENT.md).
+
 ## Sin publicar
 
 - Se incorporaron Npgsql 11 y migraciones independientes para PostgreSQL. SQL Server conserva su historial y sigue como proveedor local.

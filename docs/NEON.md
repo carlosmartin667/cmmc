@@ -1,12 +1,18 @@
 # PostgreSQL en Neon Free
 
-Se crearon tres proyectos independientes en AWS US East 1, Virginia del Norte, con PostgreSQL 18, cerca de iad1. Las bases elegidas figuran en [el inventario](DEPLOYMENT.md). Las pruebas de esquema y autenticación se realizaron en PostgreSQL 17 local. La verificación SQL remota y el alta de las cuentas quedaron aplazadas.
+Se crearon tres proyectos independientes en AWS US East 1, Virginia del Norte, con PostgreSQL 18, cerca de iad1. Las bases elegidas figuran en [el inventario](DEPLOYMENT.md). Se aplicó la migración de [PostgreSQL](MIGRATIONS.md) solo a Development. El esquema contiene 19 tablas incluido el historial de EF, 42 índices, 20 claves externas y dos restricciones CHECK. Se verificaron los índices y todas las restricciones.
 
 Se conserva la cuenta Neon existente. La [integración gestionada por Vercel](https://neon.com/docs/guides/vercel-managed-integration) administra facturación y admite ramas automáticas de Preview. Se eligieron variables por ambiente para conservar tres proyectos fijos y controlar el rol de cada conexión. No se activó Neon Auth.
 
-## Cuando se autorice reanudar
+## Operación por ambiente
 
-1. En Connect, seleccionar el proyecto, la base y el propietario de migraciones. Desactivar pooling. Desde la raíz ejecutar `pwsh -NoProfile -File .\scripts\Set-NeonConnections.ps1` y usar las tres URI directas en la entrada oculta. Se convierten a formato Npgsql con VerifyFull y channel binding obligatorio. El script solo escribe User Secrets en `cmmc-neon-dev`, `cmmc-neon-homo` y `cmmc-neon-main`. Proteger el perfil de Windows, ya que User Secrets no cifra el archivo local.
+En `cmmcDB_DEV` se comprobaron diez altas, dos por rol y 27 permisos de catálogo. Las concesiones por rol son 27, 23, 9, 4 y 4, en orden jerárquico. Las diez cuentas requieren cambio de clave. Se observaron 72 eventos y diez actores con ingreso y cierre. Las sesiones quedaron revocadas. Data Protection conserva un registro cifrado.
+
+El cliente Npgsql abrió la conexión de cmmc_api mediante el endpoint pooled, con certificado validado por nombre, enlace de canal obligatorio y máximo de cinco conexiones. El proxy de Neon termina TLS. La vista pg_stat_ssl de PostgreSQL describe solo el salto interno del pooler. El rol carece de membresías y privilegios de administración. Las únicas secuencias autorizadas son las de auditoría y Data Protection. Las migraciones futuras usan el propietario mediante conexión directa.
+
+### Referencia para una base nueva autorizada
+
+1. Seleccionar el proyecto y verificar su nombre de base. Entregar al proceso de mantenimiento una única conexión directa del propietario por entrada oculta. Limitarla a ese ambiente. Mantener SQL Server local como predeterminado.
 2. Revisar el SQL de [migraciones](MIGRATIONS.md). Usar el secreto directo solo en el proceso de mantenimiento. Confirmar nombre de base, rama y endpoint antes de autorizar EF. La CI de esta etapa utiliza exclusivamente PostgreSQL efímero de Docker.
 3. Crear por conexión administrativa el rol PostgreSQL `cmmc_api` con LOGIN, contraseña aleatoria diferente en cada proyecto, sin membresías, creación de objetos ni administración. Usar el mecanismo seguro de contraseña del cliente. [Roles en Neon](https://neon.com/docs/manage/roles). Aplicar [los permisos](../scripts/grant-runtime.sql) con el propietario mediante psql con `ON_ERROR_STOP=1`. El archivo solo concede permisos. Revisar los privilegios efectivos al incorporar tablas. Comprobar que el rol no pueda borrar auditoría ni alterar el historial.
 4. Usar para la API el endpoint `-pooler` de la misma base con el rol restringido y `SSL Mode=VerifyFull`. Limitar la concurrencia considerando el número de réplicas. El pool local admite hasta cinco conexiones por instancia. Readiness reintenta una vez dentro de 12 segundos. No reintentar automáticamente escrituras ambiguas.

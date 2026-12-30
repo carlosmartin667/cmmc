@@ -11,6 +11,9 @@ namespace CMMC.API.Security;
 
 internal static class CloudHosting
 {
+    public static bool DocumentationEnabled(bool localDevelopment, string? branch) =>
+        branch == "dev" || (branch is null && localDevelopment);
+
     public static void ConfigureHosting(this WebApplicationBuilder builder)
     {
         var config = builder.Configuration;

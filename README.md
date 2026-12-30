@@ -2,7 +2,7 @@
 
 CMMC reúne Angular 22 con Tabler y una API ASP.NET Core .NET 11 con Identity, JWT, permisos, jerarquías y auditoría. EF Core 11 usa SQL Server en desarrollo local y PostgreSQL en la configuración para Vercel.
 
-La infraestructura gratuita está creada. Las migraciones de Neon, las cuentas remotas y la publicación están pendientes. [Estado y despliegue](docs/DEPLOYMENT.md) · [Ambientes](docs/ENVIRONMENTS.md) · [Migraciones](docs/MIGRATIONS.md) · [Costos](docs/COSTS.md) · [Recuperación](docs/ROLLBACK.md)
+Development tiene la migración de EF y diez cuentas en Neon. Los dos proyectos Vercel esperan la publicación verificada de dev. [Estado y comprobaciones](docs/DEPLOYMENT.md) · [Acceso a las cuentas](docs/USERS.md)
 
 El ingreso admite nombre de usuario o correo. El restablecimiento de contraseña se realiza desde la administración autorizada. [Autenticación y sesiones](docs/AUTHENTICATION.md)
 

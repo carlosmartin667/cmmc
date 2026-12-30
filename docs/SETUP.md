@@ -47,3 +47,8 @@ npm start
 Ejecuta el bloque desde la raíz en una segunda terminal. El iniciador usa `%USERPROFILE%\CMMC-local\tls\localhost.pem` y `localhost.key`. Podés indicar otras rutas con `CMMC_TLS_CERT` y `CMMC_TLS_KEY`. Si la API presenta un certificado diferente, configura `CMMC_API_CA` con el PEM público que lo valida. Esa confianza adicional se limita a los procesos Node de CMMC.
 
 Abre [Angular HTTPS](https://localhost:4200/ingresar). El puerto 4200 sirve TLS. Una URL anterior que empiece con `http://` debe abrirse con `https://`. Para iniciar Express desde el mismo directorio, ejecuta `npm run build` y `npm run serve:ssr:cmmcFrontend` y usa [Express HTTPS](https://localhost:4000/ingresar). Ambos frontends envían `/api` a [API HTTPS](https://localhost:7268/health/ready). [Frontend](FRONTEND.md)
+
+
+## Validación de Development
+
+El acceso remoto de la API se limita a la conexión de Neon de dev mediante variables de Preview. SQL Server sigue siendo el proveedor de inicio local. [Regresión y contenedores](DEPLOYMENT.md) · [Credenciales temporales de Windows](USERS.md) · [Acceso a Vercel](ENVIRONMENTS.md)

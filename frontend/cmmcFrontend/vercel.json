@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "angular",
   "installCommand": "npm ci",
-  "buildCommand": "npm run build",
+  "buildCommand": "node build-vercel.mjs",
   "outputDirectory": "dist/cmmcFrontend/browser",
   "regions": ["iad1"],
   "git": { "deploymentEnabled": false },

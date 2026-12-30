@@ -12,6 +12,7 @@ La API usa EF Core para acceder a SQL Server o a PostgreSQL. Cada despliegue usa
 | Application | `backend/cmmcBackend/CMMC.Application/` | Caso de uso de estado y contrato de conectividad |
 | Domain | `backend/cmmcBackend/CMMC.Domain/` | Estados de disponibilidad y regla para el estado general |
 | Infrastructure | `backend/cmmcBackend/CMMC.Infrastructure/` | Contextos EF Core, migraciones por motor, Identity y auditoría |
+| Pruebas | `backend/cmmcBackend/CMMC.Tests/` | Configuración de Preview y seguridad de sesiones contra PostgreSQL temporal |
 | Tabler upstream | `frontend/template/tabler/` | Fuentes, documentación, activos de referencia y licencias upstream |
 
 `CMMC.API` registra `Application` e `Infrastructure` mediante inyección de dependencias. `Infrastructure` implementa la persistencia de Identity, seguridad y auditoría. Application contiene contratos y modelos de operación, y Domain contiene el catálogo de permisos. [Modelo SQL](DATABASE-MODEL.md)

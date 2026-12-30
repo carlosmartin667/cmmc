@@ -30,18 +30,44 @@ jobs:
     uses: ./.github/workflows/frontend-ci.yml
   backend:
     uses: ./.github/workflows/backend-ci.yml
-  environment:
+  deploy:
     needs: [promotion, frontend, backend]
     if: github.event_name == 'push' && github.repository == 'carlosmartin667/cmmc'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 55
+    concurrency:
+      group: cmmc-delivery-${{ github.ref_name }}
+      cancel-in-progress: false
     environment:
       name: ${{ github.ref_name == 'main' && 'Production' || github.ref_name == 'homo' && 'Homologacion' || 'Development' }}
-      deployment: false
+    env:
+      DEPLOY_ENABLED: ${{ vars.CMMC_DEPLOY_ENABLED }}
     steps:
-      - name: Verificar el bloqueo de entrega
+      - name: Verificar autorización y Quality Gates de la revisión
         env:
-          DEPLOY_ENABLED: ${{ vars.CMMC_DEPLOY_ENABLED }}
+          SONAR_SHA: ${{ vars.CMMC_SONAR_SHA }}
         run: |
-          test "$DEPLOY_ENABLED" = false
-          echo "CI completada. Entrega y cambios de esquema remoto suspendidos." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$DEPLOY_ENABLED" == false ]]; then
+            echo "Entrega bloqueada en este ambiente." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$DEPLOY_ENABLED" = true
+          test "$GITHUB_REF_NAME" = dev || { echo "Solo se autorizó Development."; exit 1; }
+          test "$SONAR_SHA" = "$GITHUB_SHA" || { echo "Falta acreditar ambos Quality Gates para este SHA."; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: env.DEPLOY_ENABLED == 'true'
+        with:
+          persist-credentials: false
+      - name: Desplegar y comprobar la revisión
+        if: env.DEPLOY_ENABLED == 'true'
+        env:
+          REPOSITORY_ID: ${{ github.repository_id }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          FRONTEND_ID: ${{ vars.FRONTEND_ID }}
+          BACKEND_ID: ${{ vars.BACKEND_ID }}
+          BACKEND_ALIAS: ${{ vars.BACKEND_ALIAS }}
+          FRONTEND_ALIAS: ${{ vars.FRONTEND_ALIAS }}
+          FRONTEND_BYPASS: ${{ secrets.FRONTEND_BYPASS }}
+          BACKEND_BYPASS: ${{ secrets.BACKEND_BYPASS }}
+        run: node scripts/deploy-vercel.mjs

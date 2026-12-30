@@ -1,6 +1,18 @@
 # SonarQube
 
-## Preparación de Vercel y PostgreSQL
+## Development sobre 635ad84 con cambios locales
+
+Los dos proyectos aprobaron el Quality Gate Sonar way en localhost. El análisis corresponde al árbol local con pruebas versionadas nuevas. Conserva reglas, umbrales y fuentes productivas. Los archivos sin commit carecen de atribución SCM hasta que se publique la revisión.
+
+| Proyecto | Líneas | Ramas | Cobertura combinada | Bugs, vulnerabilidades y hotspots |
+|---|---:|---:|---:|---|
+| Angular y proxy | 98,7 % | 97,0 % | 98,0 % | 0 / 0 / 0 |
+| .NET | 95,0 % | Sin medición global | 95,0 % | 0 / 0 / 0 |
+
+El análisis frontend combina los LCOV de Angular y Node. El de backend combina informes XML de dotnet-coverage de pruebas .NET, procesos de inicialización, conexiones locales de SQL Server, API con PostgreSQL aislado y generación de SQL de EF en ambos sentidos. La generación de SQL de reversión solo escribe scripts fuera del repositorio. La cobertura de ramas del informe aislado de Coverlet abarca solo la suite unitaria. Sigue pendiente una medición completa de ramas .NET que incorpore las pruebas HTTP. La CI por sí sola no reproduce la cobertura combinada.
+
+
+## Histórico de preparación de Vercel y PostgreSQL
 
 Se analizaron los archivos locales sobre `2278fc3` con el Quality Gate existente. El código nuevo corresponde a la referencia configurada en cada proyecto y puede incluir trabajo anterior. El análisis no representa una ejecución de GitHub Actions.
 
@@ -11,7 +23,7 @@ Se analizaron los archivos locales sobre `2278fc3` con el Quality Gate existente
 
 Ambos informes registraron cero bugs, vulnerabilidades, hallazgos nuevos y hotspots, con duplicación del 0 %. La importación de cobertura XML de .NET no informó cobertura de ramas, por lo que el objetivo de ramas del backend sigue sin verificar.
 
-El frontend incorpora LCOV de las dos pruebas versionadas y de escenarios auxiliares de ingreso y proxy. Se ejecutaron nueve pruebas Angular en una copia temporal, incluidas las dos existentes, y nueve de Node con el transporte HTTPS simulado. El backend combina capturas de dotnet-coverage de procesos reales de EF, inicialización, HTTP sobre PostgreSQL temporal con rol restringido, validaciones de configuración y endpoints locales de SQL Server. No se modificaron suites ni umbrales. Los archivos auxiliares son temporales y la CI por sí sola no reproduce estos porcentajes.
+En la revisión anterior, el frontend incorporó LCOV de las dos pruebas versionadas y de escenarios auxiliares de ingreso y proxy. Se ejecutaron nueve pruebas Angular en una copia temporal, incluidas las dos existentes, y nueve de Node con el transporte HTTPS simulado. El backend combina capturas de dotnet-coverage de procesos reales de EF, inicialización, HTTP sobre PostgreSQL temporal con rol restringido, validaciones de configuración y endpoints locales de SQL Server. No se modificaron suites ni umbrales. Los archivos auxiliares son temporales y la CI por sí sola no reproduce estos porcentajes.
 
 ## Servidor y proyectos
 
@@ -22,7 +34,7 @@ Servidor local verificado **26.9.0.129388**, edición Community Build. El MCP **
 | [cmmc-frontend](http://localhost:9000/dashboard?id=cmmc-frontend) | TypeScript, plantillas y Sass en `src` y proxy JavaScript en `api` | SonarScanner CLI **8.5.0.16571** |
 | [cmmc-backend](http://localhost:9000/dashboard?id=cmmc-backend) | C# de los proyectos de `backend/cmmcBackend` | SonarScanner para .NET **11.3.0** |
 
-Los análisis excluyen salidas, cachés, dependencias y la copia upstream de Tabler. La cobertura Angular se importa desde el LCOV de Vitest. No hay suites .NET en la solución actual. La edición local permite dos proyectos independientes para separar perfiles, cobertura y métricas de lenguajes distintos.
+Los análisis excluyen salidas, cachés, dependencias y la copia upstream de Tabler. La cobertura Angular se importa desde el LCOV de Vitest. La solución incluye el proyecto de pruebas CMMC.Tests. La edición local permite dos proyectos independientes para separar perfiles, cobertura y métricas de lenguajes distintos.
 
 ## Análisis local
 

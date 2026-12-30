@@ -64,3 +64,4 @@ credentials.json
 *.pfx
 *.p12
 *.snk
+*.dpapi

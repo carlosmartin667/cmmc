@@ -1,10 +1,13 @@
 # Herramientas y auditoría del entorno
 
+En Development se usaron los conectores de Neon, Vercel y GitHub, Browser y Computer Use, PowerShell, DPAPI de Windows, Git, Docker, Npgsql, EF, Angular CLI, Vitest, el runner de Node, xUnit y los analizadores instalados. SonarScanner y la API HTTP del servidor local aportaron las mediciones actuales. La automatización usa la API REST de Vercel desde Node.
+
+
 ## Preparación para Vercel y Neon
 
 Se verificaron SDK .NET 11.0.101 con roll-forward de parche, EF Core 11.0.1, Npgsql 11.0.0, Angular 22.3.2, Node 26.13.1, npm 12.2.3 y Docker 29.10.1. El manifiesto fija dotnet-ef 11.0.0 y la herramienta avisa de la diferencia de parche. Se conservaron las herramientas instaladas.
 
-Se usaron Vercel MCP para proyectos y variables públicas, la consola de Neon para los proyectos, GitHub en lectura y SonarScanner con SonarQube local. Vercel CLI se fija para el runner efímero. El equipo no tenía Vercel CLI, Neon CLI ni psql local. Las pruebas usaron psql dentro de PostgreSQL en Docker. [Operación](DEPLOYMENT.md)
+Se usaron Vercel MCP para proyectos y variables públicas, la consola de Neon para los proyectos, GitHub en lectura y SonarScanner con SonarQube local. La API de Vercel evita instalar la CLI en el runner. El equipo no tenía Vercel CLI, Neon CLI ni psql local. Las pruebas usaron psql dentro de PostgreSQL en Docker. [Operación](DEPLOYMENT.md)
 
 El inventario conserva los usos históricos de cada etapa. El trabajo actual usa Git local y GitHub en modo de solo lectura. Los commits, las publicaciones y los disparos manuales de workflows requieren autorización expresa para la tarea. [Reglas de Git y GitHub](../AGENTS.md#git-y-github)
 

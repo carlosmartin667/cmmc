@@ -22,7 +22,8 @@ internal static class RequestSecurity
     public static bool CookieOperationAllowed(HttpContext http, IOptions<FrontendOptions> frontend)
     {
         if (!http.Request.IsHttps || http.Request.Headers["X-CMMC-CSRF"] != "1" ||
-            !Uri.TryCreate(http.Request.Headers.Origin, UriKind.Absolute, out var origin) || origin.Scheme != "https")
+            !Uri.TryCreate(http.Request.Headers.Origin, UriKind.Absolute, out var origin) || origin.Scheme != "https" ||
+            !string.Equals(origin.GetLeftPart(UriPartial.Authority), http.Request.Headers.Origin, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }

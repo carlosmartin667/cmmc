@@ -31,7 +31,9 @@ jobs:
           global-json-file: global.json
       - run: dotnet restore CMMC.slnx
       - run: dotnet build CMMC.slnx --configuration Release --no-restore -warnaserror -p:RunAnalyzers=true
-      - run: dotnet test CMMC.slnx --configuration Release --no-build --no-restore --collect:"Code Coverage"
+      - run: dotnet test CMMC.slnx --configuration Release --no-build --no-restore --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/tests"
+      - name: Comprobar cobertura de la suite de seguridad
+        run: find "$RUNNER_TEMP/tests" -name coverage.cobertura.xml -size +0c -print -quit | grep -q .
       - run: dotnet format CMMC.slnx --verify-no-changes --no-restore
       - name: Modelos y scripts independientes
         run: |
@@ -64,6 +66,9 @@ jobs:
           # Docker puede aceptar el socket y cerrarlo mientras Kestrel arranca.
           curl --fail --silent --show-error --max-time 4 --retry 12 --retry-all-errors \
             --retry-delay 2 --retry-max-time 35 "http://127.0.0.1:$port/health/live"
+      - name: Sesiones, permisos y segundo factor sobre PostgreSQL efímero
+        shell: pwsh
+        run: ./CMMC.Tests/ContainerSession.ps1 -Image cmmc-ci
       - name: Auditoría de NuGet
         run: |
           dotnet package list --project CMMC.slnx --vulnerable --include-transitive --format json > "$RUNNER_TEMP/nuget-audit.json"
