@@ -8,11 +8,11 @@ El backend verifica los dos modelos, genera scripts idempotentes, aplica dos vec
 
 El push autorizado exige los tres jobs de validación y la política de rama del Environment. `CMMC_DEPLOY_ENABLED=false` bloquea la publicación. Cuando vale `true`, el SHA exacto revisado debe coincidir con `CMMC_SONAR_SHA`. La variable es una acreditación del operador local, por lo que requiere autorización y dos análisis aprobados por revisión. El runner alojado carece de conectividad al SonarQube local. Un valor ausente o distinto bloquea la entrega. [SonarQube](SONARQUBE.md)
 
+La [ejecución de dev](https://github.com/carlosmartin667/cmmc/actions/runs/52908667857) para `4236eed` aprobó la validación de origen y los dos trabajos de CI. La entrega quedó interrumpida. Vercel asignó la primera compilación al destino Production, bloqueó el segundo intento durante la pausa y devolvió HTTP 404 al consultar el alias de la API en el tercer intento. El mismo alias respondió 200 posteriormente. La prueba directa de la interfaz reveló otro 404 en `/api/auth/me`. [Diagnóstico](VERCEL.md)
+
+Solo Development está habilitado. Se exige la rama `dev`, el evento push y el SHA acreditado con ambos Quality Gates. Homologación y Producción requieren autorización independiente. [Variables](ENVIRONMENTS.md) · [Ramas](BRANCHING.md)
+
 El [script de entrega](../scripts/deploy-vercel.mjs) pide a Vercel la compilación de la rama y SHA revisados, espera READY y verifica que proyecto, revisión y destino coincidan. Comprueba la API y las rutas de Angular antes de actualizar los alias. La función de proxy debe devolver 401 sin sesión. El trabajo solo lee el repositorio y utiliza secretos del ambiente seleccionado. Las pruebas de esquema se limitan a PostgreSQL efímero.
-
-La [ejecución publicada en dev](https://github.com/carlosmartin667/cmmc/actions/runs/52659181313) para `635ad84` pasó promotion, backend, frontend y comprobación de bloqueo. La validación local actual incluye pruebas Angular, Express, proxy HTTPS, xUnit y sesiones contra Docker. Se debe comprobar una ejecución remota del flujo actualizado tras autorizar el push.
-
-Los tres ambientes están bloqueados en GitHub. Para esta entrega se habilita únicamente Development una vez disponibles las credenciales y la evidencia del SHA. Homologación y Producción requieren autorización independiente. [Variables](ENVIRONMENTS.md) · [Ramas](BRANCHING.md)
 
 | Workflow | Validaciones |
 |---|---|

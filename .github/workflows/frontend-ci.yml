@@ -39,7 +39,7 @@ jobs:
       - run: npm run build
       - run: node --check build-vercel.mjs
       - run: node --check ../../scripts/deploy-vercel.mjs
-      - run: node --check 'api/[...path].mjs'
+      - run: node --check api/proxy.mjs
       - run: test -s dist/cmmcFrontend/browser/index.csr.html
       - run: npm audit --audit-level=low
       - name: Validar configuración de SonarQube

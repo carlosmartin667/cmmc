@@ -16,6 +16,7 @@ export default function proxy(req, res) {
   const target = destination();
   const client = req.headers['x-vercel-forwarded-for'] || req.headers['x-real-ip'];
   if (!target || !isIP(client)) return res.writeHead(503).end();
+  // La reescritura de Vercel conserva la ruta y la consulta de la solicitud original.
   const path = new URL(req.url, target);
   if (path.origin !== target.origin || !path.pathname.startsWith('/api/')) return res.writeHead(404).end();
 

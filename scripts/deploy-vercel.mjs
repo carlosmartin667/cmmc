@@ -84,16 +84,17 @@ async function deploy(name, project) {
       }
       return { id: build.id, projectId: project, origin: host(result.url) };
     }
-    if (["ERROR", "CANCELED"].includes(result.readyState))
+    if (["ERROR", "CANCELED", "BLOCKED"].includes(result.readyState))
       throw new Error(name + " " + result.readyState);
     await wait(8000);
   }
   throw new Error(name + " excedió el tiempo de espera");
 }
 
-async function check(origin, path, bypass, expected = 200) {
+async function check(origin, path, bypass, expected = 200, { newAlias = false } = {}) {
   const headers = bypass ? { "x-vercel-protection-bypass": bypass } : {};
-  for (let attempt = 0; attempt < 4; attempt++) {
+  const attempts = newAlias ? 10 : 4;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     const res = await fetch(origin + path, {
       headers,
       redirect: "manual",
@@ -101,9 +102,27 @@ async function check(origin, path, bypass, expected = 200) {
     });
     await res.body?.cancel();
     if (res.status === expected) return;
-    if (res.status < 500 || attempt === 3)
+    const propagating = newAlias && res.status === 404;
+    if ((!propagating && res.status < 500) || attempt === attempts)
       throw new Error(path + " HTTP " + res.status);
     await wait(3000);
+  }
+}
+
+async function checkPreviewProtection(origin, path) {
+  if (production) return;
+  const res = await fetch(origin + path, {
+    redirect: "manual",
+    signal: AbortSignal.timeout(30000),
+  });
+  await res.body?.cancel();
+  const location = new URL(res.headers.get("location") ?? "/", origin);
+  if (
+    ![302, 307].includes(res.status) ||
+    location.origin !== "https://vercel.com" ||
+    location.pathname !== "/sso-api"
+  ) {
+    throw new Error("Verificar la protección de Preview antes de publicar");
   }
 }
 
@@ -133,10 +152,14 @@ if (branch === "dev") {
 const front = await deploy("cmmc-frontend", env.FRONTEND_ID);
 await check(front.origin, "/ingresar", env.FRONTEND_BYPASS);
 await check(front.origin, "/usuarios", env.FRONTEND_BYPASS);
+await checkPreviewProtection(api.origin, "/health/live");
+await checkPreviewProtection(front.origin, "/ingresar");
 await publish(api, env.BACKEND_ALIAS);
-await check(apiOrigin, "/health/ready", env.BACKEND_BYPASS);
+await check(apiOrigin, "/health/ready", env.BACKEND_BYPASS, 200, { newAlias: !production });
+await checkPreviewProtection(apiOrigin, "/health/ready");
 await check(front.origin, "/api/auth/me", env.FRONTEND_BYPASS, 401);
 await publish(front, env.FRONTEND_ALIAS);
-await check(frontOrigin, "/ingresar", env.FRONTEND_BYPASS);
+await check(frontOrigin, "/ingresar", env.FRONTEND_BYPASS, 200, { newAlias: !production });
+await checkPreviewProtection(frontOrigin, "/ingresar");
 await check(frontOrigin, "/api/auth/me", env.FRONTEND_BYPASS, 401);
 console.log("Verificación HTTPS correcta", frontOrigin, apiOrigin);

@@ -6,6 +6,7 @@
 - Prioriza la documentación oficial y verifica las versiones contra los manifiestos y las herramientas instaladas.
 - Mantén una arquitectura limpia, modular, mantenible y escalable. Trabaja dentro de los límites descritos en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - El desarrollo es local por defecto. El despliegue autorizado de CMMC usa Vercel Hobby y Neon Free, con ambientes aislados. Detén cualquier paso que requiera tarjeta, facturación o plan de pago.
+- En Vercel, confirma el bloqueo de Production de ambos proyectos antes de reintentar Development. La pausa de un proyecto también impide compilar Preview. Verifica el acceso anónimo y el autenticado en cada alias y comprueba que el proxy reciba una ruta anidada de la API. [Aislamiento](docs/VERCEL.md)
 - Conserva EF Core 11, SQL Server local y PostgreSQL remoto. Genera y revisa por separado las migraciones de los dos contextos. [Migraciones](docs/MIGRATIONS.md)
 - Protege los nuevos endpoints con JWT y valida permisos, estado de sesión y alcance en el backend. Aplica el alcance antes de filtrar, paginar, contar o exportar.
 - Registra las acciones relevantes mediante `IAuditService`. Guarda solo campos permitidos y correlaciona la auditoría con el logging técnico. [Auditoría](docs/AUDIT.md)

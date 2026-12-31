@@ -1,5 +1,16 @@
 # SonarQube
 
+## Revisión de Development `4236eed`
+
+Ambos Quality Gates locales aprobaron el SHA `4236eed9510443901db44fcf07edb09d7cddfd63`. Los dos análisis informaron cero errores, vulnerabilidades, puntos de seguridad pendientes y problemas de mantenibilidad. GitHub Actions ejecutó las validaciones del [push](https://github.com/carlosmartin667/cmmc/actions/runs/52908667857) por separado.
+
+| Proyecto | Cobertura global | Líneas | Ramas | Cobertura de código nuevo |
+|---|---:|---:|---:|---:|
+| Frontend | 98,1 % | 98,7 % | 97,4 % | 99,0 % |
+| Backend | 96,3 % | 96,3 % | Sin medición global | 96,3 % |
+
+El informe del backend combina cuatro capturas XML de dotnet-coverage. A las pruebas de la revisión se sumaron pruebas auxiliares con Kestrel y PostgreSQL efímero para diez cuentas, inicialización de seguridad, rechazo de configuraciones inválidas, actividad de sesión y revocación individual. Al detener la base efímera, `/health/ready` respondió 503 y `/health/live` respondió 200. Estas capturas solo miden líneas. Falta medir el objetivo del 95 % de ramas en todo el backend.
+
 ## Development sobre 635ad84 con cambios locales
 
 Los dos proyectos aprobaron el Quality Gate Sonar way en localhost. El análisis corresponde al árbol local con pruebas versionadas nuevas. Conserva reglas, umbrales y fuentes productivas. Los archivos sin commit carecen de atribución SCM hasta que se publique la revisión.

@@ -4,9 +4,8 @@ import https from 'node:https';
 import { syncBuiltinESMExports } from 'node:module';
 import { PassThrough, Readable } from 'node:stream';
 import { once } from 'node:events';
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
-const { default: proxy } = await import(pathToFileURL(resolve('api/[...path].mjs')));
+import { readFileSync } from 'node:fs';
+import proxy from '../api/proxy.mjs';
 let sent;
 const valid = {
   VERCEL_GIT_COMMIT_REF: 'dev',
@@ -62,6 +61,14 @@ async function run(vars = {}, url = '/api/auth/login', failure = false) {
   await finish;
   return res;
 }
+test('Vercel dirige las rutas anidadas al proxy y conserva la consulta', async () => {
+  const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.deepEqual(config.rewrites[0], { source: '/api/:path*', destination: '/api/proxy' });
+  for (const path of ['/api/auth/me', '/api/users/123/sessions?offset=10&limit=5']) {
+    await run({}, path);
+    assert.equal(sent.uri.href, valid.CMMC_BACKEND + path);
+  }
+});
 test('preview y cookies', async () => {
   const r = await run();
   assert.equal(r.status, 200);

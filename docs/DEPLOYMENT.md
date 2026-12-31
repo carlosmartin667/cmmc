@@ -1,6 +1,8 @@
 # Estado y despliegue de CMMC
 
-El esquema de Development y las diez cuentas están en Neon. Se verificaron con Kestrel local y el rol de aplicación. Los dos proyectos están vinculados y protegidos en Vercel Hobby. La entrega de esta revisión y las URL de Internet quedan pendientes de validación.
+El esquema y las diez cuentas están en Neon Development. En la revisión `4236eed` se verificaron la carga de Angular, Kestrel sobre HTTPS, Swagger y la disponibilidad de PostgreSQL en Preview. Quedan pendientes el alias del frontend, el acceso desde Angular a las rutas anidadas de la API y la validación de las diez cuentas desde Internet. [CI/CD](CI-CD.md) · [Vercel](VERCEL.md)
+
+La [API de dev](https://cmmc-backend-dev-rddthoh2.vercel.app/health/ready), [Swagger](https://cmmc-backend-dev-rddthoh2.vercel.app/swagger/index.html) y [OpenAPI](https://cmmc-backend-dev-rddthoh2.vercel.app/openapi/v1.json) requieren acceso a Preview. El usuario de Windows puede recuperar cada clave inicial mediante [el script de credenciales](USERS.md).
 
 | Ambiente | Rama prevista | Proyecto Neon | Base | Validación remota |
 |---|---|---|---|---|

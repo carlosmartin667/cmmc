@@ -1,6 +1,14 @@
 # Vercel Hobby
 
-Los proyectos se crearon con región iad1 y protección estándar de Preview. [Container Runtime](https://vercel.com/docs/functions/runtimes/container) está en beta para todos los planes. El proyecto backend aceptó el framework container. Falta validar una ejecución real. [Límites](COSTS.md)
+Los proyectos usan la región iad1 y la protección estándar de Preview. El backend ejecutó Kestrel con el [runtime de contenedores](https://vercel.com/docs/functions/runtimes/container) y respondió 200 en los dos controles de salud, Swagger y OpenAPI. [Límites](COSTS.md)
+
+## Aislamiento de Development
+
+Vercel asigna la [primera entrega de cada proyecto](https://vercel.com/docs/deployments/environments#first-deployment) a Production. La primera API de `dev` quedó en ese destino y falló al arrancar. Una regla de firewall en `cmmc-backend` deniega el tráfico del ambiente `production`. Se verificó HTTP 403 en las cuatro direcciones de esa revisión. La primera entrega de la interfaz solo sirve un 404 vacío en la raíz. Mantener los bloqueos hasta que se autorice un cambio de ambiente. [Pausa y compilaciones de Preview](https://vercel.com/docs/spend-management)
+
+Para Development, una solicitud anónima debe redirigir al inicio de sesión de Vercel. Tras autenticar al colaborador se exige la sesión de la aplicación en las rutas privadas. Las comprobaciones de Actions validan la protección antes de publicar cada alias y tras asignarlo. Si Vercel indica `BLOCKED`, revisar el proyecto antes de solicitar otro intento. Solo en la primera consulta a un alias recién asignado se reintenta un 404, hasta diez solicitudes espaciadas tres segundos.
+
+La primera regla de Angular dirige `/api/:path*` a `api/proxy.mjs`. La función conserva la ruta solicitada y su consulta. El fallback CSR sirve las rutas de navegación. Verificar que `/api/auth/me` sin sesión de la aplicación devuelva 401 a través del proxy con Preview autenticada. Un 404 de la plataforma impide publicar el alias del frontend.
 
 | Proyecto | Root Directory del proyecto | Configuración |
 |---|---|---|

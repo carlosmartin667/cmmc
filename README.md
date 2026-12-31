@@ -2,7 +2,7 @@
 
 CMMC reúne Angular 22 con Tabler y una API ASP.NET Core .NET 11 con Identity, JWT, permisos, jerarquías y auditoría. EF Core 11 usa SQL Server en desarrollo local y PostgreSQL en la configuración para Vercel.
 
-Development tiene la migración de EF y diez cuentas en Neon. Los dos proyectos Vercel esperan la publicación verificada de dev. [Estado y comprobaciones](docs/DEPLOYMENT.md) · [Acceso a las cuentas](docs/USERS.md)
+Development tiene la migración de EF y diez cuentas de prueba en Neon. La API de Preview superó las comprobaciones de disponibilidad y Angular cargó en Chrome. Falta comprobar el inicio de sesión desde la interfaz desplegada. [Estado y comprobaciones](docs/DEPLOYMENT.md) · [Acceso a las cuentas](docs/USERS.md)
 
 El ingreso admite nombre de usuario o correo. El restablecimiento de contraseña se realiza desde la administración autorizada. [Autenticación y sesiones](docs/AUTHENTICATION.md)
 
